@@ -1382,7 +1382,7 @@ input[type='range']::-moz-range-thumb {
   line-height: 1.5;
 }
 
-.tutor-msg.user {
+.tutor-msg.from-user {
   justify-self: end;
   max-width: 88%;
   padding: 8px 10px;
@@ -1431,4 +1431,11 @@ input[type='range']::-moz-range-thumb {
 .tutor-privacy {
   margin: 0;
   font-size: 11px;
+}
+
+/* Em telas largas, o painel do tutor empurra a aula em vez de cobrir o laboratório. */
+@media (min-width: 1100px) {
+  .course-layout.tutor-open {
+    padding-right: min(400px, 100vw);
+  }
 }

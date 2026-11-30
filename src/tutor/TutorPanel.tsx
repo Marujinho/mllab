@@ -235,7 +235,7 @@ export function TutorPanel(props: Props) {
           </p>
         ) : null}
         {turns.map((t, i) => (
-          <div key={i} className={`tutor-msg ${t.role}`}>
+          <div key={i} className={`tutor-msg from-${t.role}`}>
             {t.role === 'user' ? (
               <p className="tutor-text">{t.text}</p>
             ) : t.text ? (

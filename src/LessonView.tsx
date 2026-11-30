@@ -115,7 +115,7 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
   const { Body } = lesson;
 
   return (
-    <div className="course-layout">
+    <div className={tutorOpen ? 'course-layout tutor-open' : 'course-layout'}>
       <Sidebar currentId={lesson.id} />
       <article className="lesson" aria-labelledby="lesson-title">
         <header className="lesson-head">
