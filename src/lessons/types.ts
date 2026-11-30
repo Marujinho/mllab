@@ -12,6 +12,8 @@ export interface Challenge {
   starter: string;
   /** Rodado depois do código do aluno, no mesmo namespace; passa se nada levantar erro. */
   test: string;
+  /** Uma resposta que passa no teste; só o pnpm check:python usa, para provar que o desafio tem solução. */
+  solution?: string;
 }
 
 export interface LessonDef {
