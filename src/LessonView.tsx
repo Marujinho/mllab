@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { COURSE, LESSONS, lessonById, moduleOf } from './lessons/course';
 import { markSeen, resetProgress, useProgress } from './progress';
 import { StepCode } from './lessons/StepLayout';
 import { Quiz } from './Quiz';
 import { hrefOf } from './routes';
+import { TutorPanel } from './tutor/TutorPanel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -81,6 +82,11 @@ function Sidebar({ currentId }: { currentId: string }) {
 export function LessonView({ lessonId, step }: { lessonId: string; step: number }) {
   const lesson = lessonById(lessonId);
   const progress = useProgress();
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const closeTutor = useCallback(() => {
+    setTutorOpen(false);
+    requestAnimationFrame(() => document.getElementById('tutor-launcher')?.focus());
+  }, []);
 
   useEffect(() => {
     if (lesson) markSeen(lesson.id, step);
@@ -116,7 +122,19 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
           <p className="eyebrow num">
             {mod?.title} · aula {pad(idx + 1)} · {lesson.minutes} min
           </p>
-          <h2 id="lesson-title">{lesson.title}</h2>
+          <div className="lesson-title-row">
+            <h2 id="lesson-title">{lesson.title}</h2>
+            <button
+              id="tutor-launcher"
+              type="button"
+              className="button"
+              aria-expanded={tutorOpen}
+              aria-controls="tutor"
+              onClick={() => setTutorOpen(!tutorOpen)}
+            >
+              Tirar dúvida
+            </button>
+          </div>
           <p className="muted">{lesson.summary}</p>
         </header>
 
@@ -170,6 +188,18 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
           </div>
         </nav>
       </article>
+      {tutorOpen ? (
+        <TutorPanel
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          moduleTitle={mod?.title ?? ''}
+          step={s}
+          stepTitle={titles[s] ?? ''}
+          codeKey={s < quizStep ? `${lesson.id}/${s}` : `${lesson.id}/desafio`}
+          initialCode={s < quizStep ? (lesson.python[s] ?? '') : lesson.challenge.starter}
+          onClose={closeTutor}
+        />
+      ) : null}
     </div>
   );
 }

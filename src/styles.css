@@ -1302,3 +1302,133 @@ input[type='range']::-moz-range-thumb {
   border-radius: 999px;
   padding: 1px 8px;
 }
+
+/* tutor */
+
+.lesson-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tutor {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 100vw);
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 32px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+.tutor-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tutor-where {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.tutor-conn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.tutor-conn select {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 2px 6px;
+}
+
+.tutor-note {
+  font-size: 13px;
+  margin: 0;
+}
+
+.tutor-note p,
+.tutor-note ul {
+  margin: 0 0 8px;
+}
+
+.tutor-list {
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.tutor-msg {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tutor-msg.user {
+  justify-self: end;
+  max-width: 88%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.tutor-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tutor-code {
+  max-height: 260px;
+}
+
+.tutor-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--state-critical);
+}
+
+.tutor-input {
+  display: grid;
+  gap: 8px;
+}
+
+.tutor-input textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 64px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+}
+
+.tutor-input textarea:focus-visible {
+  outline: 1px solid var(--focus);
+}
+
+.tutor-privacy {
+  margin: 0;
+  font-size: 11px;
+}

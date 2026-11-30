@@ -1,4 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { outputText } from '../tutor/context';
+import { setLiveCode, setLiveOutput } from '../tutor/live';
 import { runPython, stopPython, usePyStatus, type RunResult } from './runtime';
 
 /** Edições ficam guardadas enquanto a página estiver aberta, por passo. */
@@ -56,6 +58,7 @@ export function CodeEditor({ storageKey, initial, test, onResult, runLabel = 'Ro
   const update = (v: string) => {
     setCode(v);
     edits.set(storageKey, v);
+    setLiveCode(storageKey, v); // o tutor lê o código como está agora
   };
 
   const run = async () => {
@@ -66,6 +69,7 @@ export function CodeEditor({ storageKey, initial, test, onResult, runLabel = 'Ro
     setBusy(false);
     setLog('');
     setResult(r);
+    setLiveOutput(storageKey, code, outputText(r));
     onResult?.(r);
   };
 
