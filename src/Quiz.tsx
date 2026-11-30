@@ -65,7 +65,7 @@ export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: strin
                 Próxima: {next.title} →
               </a>
             ) : (
-              <span className="muted">Você terminou o módulo de fundamentos.</span>
+              <span className="muted">Você terminou todas as aulas disponíveis.</span>
             )}
           </>
         ) : null}

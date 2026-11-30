@@ -1,11 +1,19 @@
 import { lesson1 } from './l1-what-is-ml';
 import { lesson2 } from './l2-linear-regression';
 import { lesson3 } from './l3-gradient-descent';
+import { lesson4 } from './l4-base-de-dados';
+import { lesson5 } from './l5-preparando-dados';
+import { lesson6 } from './l6-regressao-logistica';
+import { lesson7 } from './l7-arvores-de-decisao';
+import { lesson8 } from './l8-metricas';
+import { lesson9 } from './l9-prevendo-mercado';
 import type { LessonDef, ModuleDef } from './types';
 
 export const COURSE: ModuleDef[] = [
   { id: 'fundamentos', title: 'Fundamentos', lessons: [lesson1, lesson2, lesson3] },
-  { id: 'classificacao', title: 'Classificação', lessons: [], soon: ['Regressão logística', 'Árvores de decisão', 'Métricas'] },
+  { id: 'dados', title: 'Dados do mundo real', lessons: [lesson4, lesson5] },
+  { id: 'classificacao', title: 'Classificação', lessons: [lesson6, lesson7, lesson8] },
+  { id: 'mercado', title: 'Mercado financeiro', lessons: [lesson9] },
   { id: 'redes-neurais', title: 'Redes neurais', lessons: [], soon: ['O neurônio', 'Backpropagation', 'Treinando uma rede'] },
 ];
 
