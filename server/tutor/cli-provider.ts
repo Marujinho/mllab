@@ -108,6 +108,7 @@ const defaultExec: ExecFn = (command, args, options) =>
   });
 
 const STATUS_TTL_MS = 60_000;
+const MISS_TTL_MS = 5_000;
 
 export function cliProvider(
   options: {
@@ -126,19 +127,22 @@ export function cliProvider(
   let dir: string | null = options.cwd ?? null;
   const workDir = () => (dir ??= mkdtempSync(join(tmpdir(), 'mllab-tutor-')));
   let cached: { at: number; value: boolean } | null = null;
+  let checking: Promise<boolean> | null = null;
 
   return {
     id: 'subscription',
-    async available() {
-      if (cached && now() - cached.at < STATUS_TTL_MS) return cached.value;
-      let value: boolean;
-      try {
-        value = loggedInWithSubscription(await exec('claude', ['auth', 'status', '--json'], { env, timeout: 5000 }));
-      } catch {
-        value = false; // não instalado, demorou demais, ou não logado
-      }
-      cached = { at: now(), value };
-      return value;
+    available() {
+      // "Logado" vale um minuto; "não logado" só alguns segundos, para quem acabou de fazer login.
+      if (cached && now() - cached.at < (cached.value ? STATUS_TTL_MS : MISS_TTL_MS)) return Promise.resolve(cached.value);
+      // Várias consultas ao mesmo tempo compartilham um único `claude auth status`.
+      checking ??= exec('claude', ['auth', 'status', '--json'], { env, timeout: 5000 })
+        .then(loggedInWithSubscription, () => false) // não instalado, demorou demais, ou não logado
+        .then((value) => {
+          cached = { at: now(), value };
+          checking = null;
+          return value;
+        });
+      return checking;
     },
     async *stream(input: ProviderInput, signal: AbortSignal): AsyncIterable<ProviderChunk> {
       const cwd = workDir();

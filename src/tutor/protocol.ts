@@ -15,12 +15,17 @@ export type TutorErrorCode =
   | 'unknown';
 
 export const LIMITS = {
-  /** Corpo do POST inteiro. */
-  body: 64 * 1024,
+  /**
+   * Corpo do POST inteiro. Cabe tudo abaixo no pior caso (acentos e escapes do JSON quase dobram
+   * o tamanho em bytes): ~50 mil caracteres.
+   */
+  body: 256 * 1024,
   message: 4000,
   /** Mensagens anteriores enviadas (as mais recentes). */
   history: 12,
   historyText: 4000,
+  /** Soma dos textos do histórico; o cliente corta as mais antigas para caber (FR-19). */
+  historyTotal: 24_000,
   stepText: 6000,
   code: 12_000,
   output: 4000,

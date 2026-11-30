@@ -143,6 +143,25 @@ describe('cliProvider', () => {
     expect(await missing.available()).toBe(false);
   });
 
+  it('available: "não logado" expira rápido e consultas simultâneas compartilham uma só', async () => {
+    let calls = 0;
+    let t = 0;
+    let logged = false;
+    const p = cliProvider({
+      exec: () => {
+        calls += 1;
+        return Promise.resolve(JSON.stringify({ loggedIn: logged, authMethod: 'claude.ai' }));
+      },
+      now: () => t,
+    });
+    expect(await Promise.all([p.available(), p.available(), p.available()])).toEqual([false, false, false]);
+    expect(calls).toBe(1);
+    logged = true;
+    t = 6_000; // a pessoa fez login; em segundos o painel já vê
+    expect(await p.available()).toBe(true);
+    expect(calls).toBe(2);
+  });
+
   it('repassa o texto, manda a pergunta por stdin, sem credenciais, e apaga o arquivo do sistema', async () => {
     const cwd = mkdtempSync(join(tmpdir(), 'mllab-test-'));
     const script = `

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { LIMITS, type TutorErrorCode, type TutorEvent, type TutorStatus } from '../../src/tutor/protocol';
-import { checkCaller, checkMethod, logRefusal, NO_STORE, PREFIX, readJsonBody, Refusal, sendJson } from '../guard';
+import { checkCaller, checkMethod, clean, logRefusal, NO_STORE, PREFIX, readJsonBody, Refusal, sendJson } from '../guard';
 import { TUTOR_PROMPT } from './prompt';
 import type { TutorProvider } from './provider';
 import { parseChatRequest, userTurn } from './request';
@@ -12,10 +12,13 @@ export interface TutorOptions {
   port: () => number;
   /** Sem chunk por este tempo, a resposta é cortada com timeout (NFR-2, A10). */
   idleMs?: number;
+  /** Duração máxima de uma resposta, com ou sem sinais de vida. */
+  maxMs?: number;
   log?: (line: string) => void;
 }
 
 const DEFAULT_IDLE_MS = 60_000;
+const DEFAULT_MAX_MS = 180_000;
 type Next = (err?: unknown) => void;
 
 /**
@@ -25,6 +28,7 @@ type Next = (err?: unknown) => void;
 export function createTutorHandler(options: TutorOptions) {
   const log = options.log ?? console.warn;
   const idleMs = options.idleMs ?? DEFAULT_IDLE_MS;
+  const maxMs = options.maxMs ?? DEFAULT_MAX_MS;
   /** Uma resposta por vez por provedor (A06). */
   const inFlight = new Set<string>();
 
@@ -38,6 +42,20 @@ export function createTutorHandler(options: TutorOptions) {
 
   async function chat(req: IncomingMessage, res: ServerResponse) {
     checkMethod(req, 'POST');
+    // Ouve o fechamento antes de qualquer await: quem desiste no meio não deixa uma resposta paga rodando (A10).
+    const controller = new AbortController();
+    const onClose = () => {
+      if (!res.writableEnded) controller.abort();
+    };
+    res.on('close', onClose);
+    try {
+      await answer(req, res, controller);
+    } finally {
+      res.off('close', onClose);
+    }
+  }
+
+  async function answer(req: IncomingMessage, res: ServerResponse, controller: AbortController) {
     const raw = await readJsonBody(req, LIMITS.body);
     let body: unknown;
     try {
@@ -49,6 +67,8 @@ export function createTutorHandler(options: TutorOptions) {
     const provider = options.providers.find((p) => p.id === request.provider);
     if (!provider || !(await provider.available())) throw new Refusal(409, 'provedor indisponível');
     if (inFlight.has(provider.id)) throw new Refusal(409, 'já há uma resposta em andamento');
+    // A pessoa já foi embora enquanto conferíamos o pedido: nada a responder.
+    if (controller.signal.aborted) return;
     inFlight.add(provider.id);
 
     const started = Date.now();
@@ -57,12 +77,12 @@ export function createTutorHandler(options: TutorOptions) {
     let errorCode: TutorErrorCode | null = null;
     const idleState = { timedOut: false };
     let length = 0;
-    const controller = new AbortController();
-    const onClose = () => {
-      if (!res.writableEnded) controller.abort();
-    };
-    res.on('close', onClose);
     let idle: NodeJS.Timeout | undefined;
+    // Teto total: um provedor que só manda sinais de vida não segura a vaga para sempre.
+    const total = setTimeout(() => {
+      idleState.timedOut = true;
+      controller.abort();
+    }, maxMs);
     const armIdle = () => {
       clearTimeout(idle);
       idle = setTimeout(() => {
@@ -114,7 +134,7 @@ export function createTutorHandler(options: TutorOptions) {
       send({ type: 'done', interrupted: true });
     } finally {
       clearTimeout(idle);
-      res.off('close', onClose);
+      clearTimeout(total);
       inFlight.delete(provider.id);
       if (!res.writableEnded) res.end();
       const outcome = idleState.timedOut
@@ -153,7 +173,7 @@ export function createTutorHandler(options: TutorOptions) {
         sendJson(res, error.status, { error: error.reason });
         return;
       }
-      log(`[mllab] erro interno em ${path}`);
+      log(`[mllab] erro interno em ${clean(path)}`);
       sendJson(res, 500, { error: 'erro interno' });
     }
   };

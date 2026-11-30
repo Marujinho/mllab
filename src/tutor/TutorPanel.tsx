@@ -4,8 +4,9 @@ import { buildContext, copyPrompt, errorMessage, trimHistory } from './context';
 import { getLive } from './live';
 import { LIMITS, type ProviderId, type TutorContext, type TutorStatus, type TutorTurn } from './protocol';
 
-/** A conversa de cada aula fica só na memória da página (some ao recarregar). */
+/** A conversa e o rascunho de cada aula ficam só na memória da página (somem ao recarregar). */
 const conversations = new Map<string, TutorTurn[]>();
+const drafts = new Map<string, string>();
 
 interface Props {
   lessonId: string;
@@ -48,14 +49,31 @@ export function TutorPanel(props: Props) {
   const { lessonId, onClose } = props;
   const [conn, setConn] = useState<Conn>({ kind: 'loading' });
   const [provider, setProvider] = useState<ProviderId>('subscription');
-  const [turns, setTurns] = useState<TutorTurn[]>(() => conversations.get(lessonId) ?? []);
-  const [draft, setDraft] = useState('');
+  const [turns, setTurnsState] = useState<TutorTurn[]>(() => conversations.get(lessonId) ?? []);
+  const [draft, setDraftState] = useState(() => drafts.get(lessonId) ?? '');
+  const mounted = useRef(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  /**
+   * A conversa desta aula muda pelo mapa, não só pelo estado: uma resposta que termina depois de
+   * o painel fechar ainda deixa a conversa certa para quando ele abrir de novo. O painel é montado
+   * por aula (key no LessonView), então lessonId não muda durante a vida dele.
+   */
+  const setTurns = (fn: (t: TutorTurn[]) => TutorTurn[]) => {
+    const next = fn(conversations.get(lessonId) ?? []);
+    conversations.set(lessonId, next);
+    if (mounted.current) setTurnsState(next);
+  };
+  const setDraft = (v: string) => {
+    drafts.set(lessonId, v);
+    if (mounted.current) setDraftState(v);
+  };
 
   const check = () => {
     setConn({ kind: 'loading' });
@@ -71,22 +89,25 @@ export function TutorPanel(props: Props) {
   useEffect(() => {
     inputRef.current?.focus();
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // Esc no editor de código da aula é do editor; fecha só com o foco no painel ou fora de campos.
+      const a = document.activeElement;
+      const typing = a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement || a instanceof HTMLSelectElement;
+      if (!typing || panelRef.current?.contains(a)) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  // Outra aula: outra conversa.
   useEffect(() => {
-    abort.current?.abort();
-    setTurns(conversations.get(lessonId) ?? []);
-    setError(null);
-  }, [lessonId]);
-  useEffect(() => {
-    conversations.set(lessonId, turns);
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lessonId, turns]);
-  useEffect(() => () => abort.current?.abort(), []);
+  }, [turns]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      abort.current?.abort();
+    };
+  }, []);
 
   /** O contexto na hora da pergunta: o texto do passo vem da tela, o código do editor. */
   const context = (): TutorContext => {
@@ -107,11 +128,11 @@ export function TutorPanel(props: Props) {
 
   const send = async () => {
     const message = draft.trim();
-    if (!message || busy || conn.kind !== 'ready') return;
+    if (!message || busy || !ready) return;
     setError(null);
     setBusy(true);
     const history = trimHistory(turns);
-    setTurns([...turns, { role: 'user', text: message }, { role: 'tutor', text: '' }]);
+    setTurns((t) => [...t, { role: 'user', text: message }, { role: 'tutor', text: '' }]);
     setDraft('');
     const ctrl = new AbortController();
     abort.current = ctrl;
@@ -132,6 +153,8 @@ export function TutorPanel(props: Props) {
             setTurns((t) => [...t.slice(0, -1), { role: 'tutor', text: got }]);
           } else if (e.type === 'error') {
             setError(errorMessage(e.code));
+          } else if (e.type === 'done' && e.interrupted && got !== '' && !ctrl.signal.aborted) {
+            setError('A resposta foi cortada antes do fim (longa ou demorada demais). Peça para continuar.');
           }
         },
         ctrl.signal,
@@ -144,9 +167,11 @@ export function TutorPanel(props: Props) {
       }
       restore();
     } finally {
-      setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        inputRef.current?.focus();
+      }
       abort.current = null;
-      inputRef.current?.focus();
     }
   };
 
@@ -168,7 +193,7 @@ export function TutorPanel(props: Props) {
   };
 
   return (
-    <aside id="tutor" className="tutor" role="dialog" aria-label="Tirar dúvida com o tutor">
+    <aside id="tutor" ref={panelRef} className="tutor" role="dialog" aria-label="Tirar dúvida com o tutor">
       <header className="tutor-head">
         <div>
           <span className="eyebrow">Tutor</span>
@@ -278,7 +303,7 @@ export function TutorPanel(props: Props) {
             {copied ? 'Copiado ✓' : 'Copiar pergunta com contexto'}
           </button>
           {turns.length && !busy ? (
-            <button type="button" className="link-button" onClick={() => setTurns([])}>
+            <button type="button" className="link-button" onClick={() => setTurns(() => [])}>
               limpar
             </button>
           ) : null}

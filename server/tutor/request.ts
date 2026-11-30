@@ -39,6 +39,8 @@ export function parseChatRequest(body: unknown): ChatRequest {
     if (!isObject(m) || (m.role !== 'user' && m.role !== 'tutor')) throw new Refusal(400, `history[${String(i)}] inválido`);
     return { role: m.role, text: text(m.text, `history[${String(i)}].text`, LIMITS.historyText) };
   });
+  if (history.reduce((n, m) => n + m.text.length, 0) > LIMITS.historyTotal)
+    throw new Refusal(413, `history passa de ${String(LIMITS.historyTotal)} caracteres`);
   return { provider: provider satisfies ProviderId, message, context, history };
 }
 

@@ -55,6 +55,11 @@ describe('parseChatRequest', () => {
     expect(status({ ...valid, history: [{ role: 'user', text: 'x'.repeat(LIMITS.historyText + 1) }] })).toBe(413);
   });
 
+  it('recusa histórico cuja soma passa do total (413)', () => {
+    const big = Array.from({ length: 7 }, () => ({ role: 'user', text: 'x'.repeat(LIMITS.historyText) }));
+    expect(status({ ...valid, history: big })).toBe(413);
+  });
+
   it('aceita exatamente no limite', () => {
     expect(status({ ...valid, message: 'x'.repeat(LIMITS.message) })).toBe(200);
   });
@@ -98,7 +103,7 @@ afterEach(() => {
   server = null;
 });
 
-async function start(providers: TutorProvider[], extra: { idleMs?: number } = {}) {
+async function start(providers: TutorProvider[], extra: { idleMs?: number; maxMs?: number } = {}) {
   const lines: string[] = [];
   let port = 0;
   const handler = createTutorHandler({ providers, model: 'claude-opus-5-5', port: () => port, log: (l) => lines.push(l), ...extra });
@@ -282,5 +287,51 @@ describe('rotas do tutor', () => {
     await res.body?.getReader().read();
     ctrl.abort();
     await wasAborted;
+  });
+
+  it('quem desiste antes do stream não dispara o provedor', async () => {
+    let calls = 0;
+    let release: (v: boolean) => void = () => {};
+    const slow: TutorProvider = {
+      id: 'api',
+      // available() demora: a conexão cai nesse meio-tempo.
+      available: () => new Promise<boolean>((r) => (release = r)),
+      stream: async function* () {
+        calls += 1;
+        yield { type: 'delta', text: 'a' };
+      },
+    };
+    const { base, lines } = await start([slow]);
+    const ctrl = new AbortController();
+    const pending = fetch(`${base}/__mllab/tutor/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: base },
+      body: JSON.stringify(valid),
+      signal: ctrl.signal,
+    }).catch(() => null);
+    await new Promise((r) => setTimeout(r, 50));
+    ctrl.abort();
+    await pending;
+    await new Promise((r) => setTimeout(r, 50));
+    release(true);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls).toBe(0);
+    expect(lines.some((l) => l.includes('tutor provedor='))).toBe(false);
+  });
+
+  it('teto total: só sinais de vida não seguram a vaga para sempre', async () => {
+    const s = scripted('api', (signal) =>
+      (async function* () {
+        while (!signal.aborted) {
+          await new Promise((r) => setTimeout(r, 10));
+          yield { type: 'heartbeat' } satisfies ProviderChunk;
+        }
+      })(),
+    );
+    const { post } = await start([s.provider], { idleMs: 1000, maxMs: 80 });
+    expect(events(await (await post(valid)).text()).slice(-2)).toEqual([
+      { type: 'error', code: 'timeout' },
+      { type: 'done', interrupted: true },
+    ]);
   });
 });

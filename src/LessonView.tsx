@@ -190,6 +190,7 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
       </article>
       {tutorOpen ? (
         <TutorPanel
+          key={lesson.id}
           lessonId={lesson.id}
           lessonTitle={lesson.title}
           moduleTitle={mod?.title ?? ''}

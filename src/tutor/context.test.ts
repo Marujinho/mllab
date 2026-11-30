@@ -49,6 +49,14 @@ describe('trimHistory', () => {
     expect(trimHistory([{ role: 'user', text: 'y'.repeat(LIMITS.historyText + 9) }])[0]?.text).toHaveLength(LIMITS.historyText);
     expect(trimHistory([])).toEqual([]);
   });
+
+  it('corta as mais antigas para a soma caber no total', () => {
+    const turns: TutorTurn[] = Array.from({ length: 10 }, (_, i) => ({ role: 'tutor', text: `${String(i)}`.padEnd(LIMITS.historyText, '.') }));
+    const t = trimHistory(turns);
+    expect(t.reduce((n, x) => n + x.text.length, 0)).toBeLessThanOrEqual(LIMITS.historyTotal);
+    expect(t.at(-1)?.text.startsWith('9')).toBe(true);
+    expect(t).toHaveLength(Math.floor(LIMITS.historyTotal / LIMITS.historyText));
+  });
 });
 
 describe('copyPrompt', () => {

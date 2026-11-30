@@ -35,10 +35,19 @@ export function buildContext(v: {
 
 /** As últimas trocas, cada uma dentro do limite (FR-19). */
 export function trimHistory(turns: readonly TutorTurn[]): TutorTurn[] {
-  return turns
+  const recent = turns
     .filter((t) => t.text.trim() !== '')
     .slice(-LIMITS.history)
     .map((t) => ({ role: t.role, text: head(t.text, LIMITS.historyText) }));
+  // Das mais novas para as mais antigas, até o total caber.
+  const out: TutorTurn[] = [];
+  let size = 0;
+  for (const t of recent.reverse()) {
+    if (size + t.text.length > LIMITS.historyTotal) break;
+    size += t.text.length;
+    out.unshift(t);
+  }
+  return out;
 }
 
 /** A pergunta com o contexto, pronta para colar em qualquer chat (FR-18). */
