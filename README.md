@@ -15,13 +15,34 @@ pnpm dev          # http://127.0.0.1:5174
 
 `pnpm build && pnpm preview` serve o build em `http://127.0.0.1:4174`.
 
-## O que tem no MVP
+## Aulas
 
-Módulo **01. Fundamentos**, três aulas de 4 passos + uma checagem cada:
+Nove aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
 
+**01. Fundamentos**
 1. **O que é machine learning**: regras vs. exemplos, features e rótulo, treino e teste, tipos de problema.
 2. **Regressão linear**: a reta ŷ = w·x + b, erro quadrático médio, mínimos quadrados, previsão.
 3. **Gradiente descendente**: a curva do erro, o gradiente, o passo de atualização, taxa de aprendizado.
+
+**02. Dados do mundo real**
+4. **Montando uma base de dados**: perfis e swipes de um app de namoro tipo Tinder viram uma tabela
+   de pares com o rótulo `deu_match`; features (distância, idade, interesses) e armadilhas
+   (vazamento, desbalanceamento, viés de amostra).
+5. **Limpando e preparando os dados**: pedidos de delivery com texto sujo, faltantes, outlier;
+   mediana, one-hot de bairro e padronização, medindo o erro em minutos a cada etapa.
+
+**03. Classificação**
+6. **Regressão logística**: "vai dar match?" com a sigmoide, log-loss e o limiar de decisão.
+7. **Árvores de decisão**: um banco digital aprovando cartão; Gini, profundidade e overfitting,
+   explicar a decisão e cuidado com proxies.
+8. **Métricas de classificação**: fraude no cartão; a acurácia que engana, matriz de confusão,
+   precisão, recall e o limiar que custa menos em R$.
+
+**04. Mercado financeiro**
+9. **Prevendo o movimento do mercado**: pregões de uma ação; retornos, features só do passado,
+   split temporal vs. embaralhado, baseline e o vazamento que dá 100%.
+
+**05. Redes neurais**: em breve.
 
 Cada passo tem uma aba **Python** com o mesmo conceito em NumPy, pandas e scikit-learn, e cada
 checagem tem um **desafio em Python** com teste automático. O código é editável e roda no próprio
@@ -29,6 +50,27 @@ navegador (veja abaixo).
 
 Mais a página **Conceitos** (glossário com busca, cada termo leva ao passo onde aparece). O
 progresso fica no `localStorage` do navegador.
+
+## Tutor: tire dúvidas com o Claude durante a aula
+
+Em qualquer aula, **Tirar dúvida** abre um painel de chat com o Claude. Ele recebe junto com a
+pergunta o que você está vendo: a aula, o passo, o texto do passo, o seu código Python como está
+no editor e a última saída ou erro. A conversa fica só na memória da página.
+
+O tutor roda pelo servidor local do `pnpm dev` (ou `pnpm preview`), com um destes logins:
+
+- **Assinatura do Claude** (recomendado): tenha o [Claude Code](https://claude.com/claude-code)
+  instalado e logado (`claude` no terminal, uma vez). O MLLab chama o `claude` em modo print, sem
+  ferramentas, sem MCP e sem salvar sessão.
+- **API key**: `ANTHROPIC_API_KEY=sk-ant-… pnpm dev`. A chave fica só no servidor local; o
+  navegador nunca a vê.
+
+Com os dois disponíveis, o painel deixa escolher. Modelo padrão: `claude-opus-5-5` (troque com
+`MLLAB_TUTOR_MODEL`). `MLLAB_TUTOR_FAKE=1 pnpm dev` usa um tutor de mentira, sem rede.
+
+Na versão estática (sem servidor), o painel oferece **Copiar pergunta com contexto** para colar em
+qualquer chat. As rotas `/__mllab/tutor/*` só aceitam a própria página do app pelo loopback
+(Host e Origin conferidos), para outra aba do navegador não usar seu login.
 
 ## Python no navegador
 
@@ -43,19 +85,33 @@ imagem abaixo da saída, já no tema da página.
 - Para usar outra cópia do Pyodide (offline, por exemplo), defina `VITE_PYODIDE_URL` apontando
   para uma pasta com `pyodide.mjs` e os pacotes.
 
+## Testes
+
+```bash
+pnpm typecheck
+pnpm test                 # Vitest: dados e matemática dos labs, trilha, glossário, tutor
+pnpm check:python         # roda o Python de todas as aulas e as soluções dos desafios
+```
+
+`check:python` usa `python3` (ou `MLLAB_PYTHON=/caminho/do/python`) com numpy, pandas,
+scikit-learn e matplotlib instalados.
+
 ## Estrutura
 
 ```
+server/                     servidor local do tutor (plugin Vite): guard, rotas SSE, provedores
 src/
-  data/apartments.ts        dataset dos 10 apartamentos + EQM, mínimos quadrados, gradiente
+  data/                     datasets e matemática dos labs (apartamentos, namoro, delivery,
+                            crédito, fraude, mercado) + rng.ts, o sorteio igual ao do Python
+  tutor/                    painel "Tirar dúvida", contexto do passo, cliente SSE
   figures/                  figura isométrica (kernel hairline vendorizado) e o wrapper React
   labs/Plot.tsx             gráfico 2D, slider e readout no traço hairline
   lessons/
     course.ts               trilha: módulos e aulas
     types.ts                LessonDef / QuizQuestion
     StepLayout.tsx          layout de um passo (texto + figura | laboratório)
-    l1-…, l2-…, l3-…        as aulas
-    py/                     o código Python de cada passo e os desafios
+    l1-… a l9-…             as aulas
+    py/                     o código Python de cada passo e os desafios (index.ts registra tudo)
   LessonView.tsx            sidebar do curso, stepper "Nesta aula", navegação
   py/                       worker do Pyodide, runtime e editor de código
   Quiz.tsx, Concepts.tsx
@@ -69,6 +125,7 @@ src/
    `Body({ step })` que devolve um `<StepLayout text figure lab />` por passo. O estado do
    laboratório vive no `Body` e é mantido entre os passos da mesma aula. Coloque o Python de cada
    passo em `python` e o desafio em `challenge` (`starter` + `test`, que roda depois do código do
-   aluno e passa se nenhum `assert` falhar).
+   aluno e passa se nenhum `assert` falhar, + `solution`, que o `check:python` testa).
+   Registre o Python em `src/lessons/py/index.ts`.
 2. Registre a aula no módulo certo em `src/lessons/course.ts` (tirando o título de `soon`).
 3. Se a aula trouxer termos novos, adicione-os em `src/Concepts.tsx`.
