@@ -7,6 +7,9 @@ import { lesson6 } from './l6-regressao-logistica';
 import { lesson7 } from './l7-arvores-de-decisao';
 import { lesson8 } from './l8-metricas';
 import { lesson9 } from './l9-prevendo-mercado';
+import { lesson10 } from './l10-neuronio';
+import { lesson11 } from './l11-backpropagation';
+import { lesson12 } from './l12-treinando-rede';
 import type { LessonDef, ModuleDef } from './types';
 
 export const COURSE: ModuleDef[] = [
@@ -14,7 +17,7 @@ export const COURSE: ModuleDef[] = [
   { id: 'dados', title: 'Dados do mundo real', lessons: [lesson4, lesson5] },
   { id: 'classificacao', title: 'Classificação', lessons: [lesson6, lesson7, lesson8] },
   { id: 'mercado', title: 'Mercado financeiro', lessons: [lesson9] },
-  { id: 'redes-neurais', title: 'Redes neurais', lessons: [], soon: ['O neurônio', 'Backpropagation', 'Treinando uma rede'] },
+  { id: 'redes-neurais', title: 'Redes neurais', lessons: [lesson10, lesson11, lesson12] },
 ];
 
 export const LESSONS: LessonDef[] = COURSE.flatMap((m) => m.lessons);

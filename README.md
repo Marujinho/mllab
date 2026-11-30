@@ -17,7 +17,7 @@ pnpm dev          # http://127.0.0.1:5174
 
 ## Aulas
 
-Nove aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
+Doze aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
 
 **01. Fundamentos**
 1. **O que é machine learning**: regras vs. exemplos, features e rótulo, treino e teste, tipos de problema.
@@ -42,7 +42,14 @@ Nove aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
 9. **Prevendo o movimento do mercado**: pregões de uma ação; retornos, features só do passado,
    split temporal vs. embaralhado, baseline e o vazamento que dá 100%.
 
-**05. Redes neurais**: em breve.
+**05. Redes neurais**
+10. **O neurônio**: um filtro de spam de e-mail com pesos que você mexe; ativações (degrau,
+    sigmoide, ReLU); o neurônio é a regressão logística; o caso do anexo que um neurônio só não resolve.
+11. **Backpropagation**: uma rede 2→2→1 que prevê o preço de uma corrida por app; passada para
+    frente com todos os números, regra da cadeia, o gradiente de cada peso e um passo de treino.
+12. **Treinando uma rede**: cancelamento de assinatura de streaming treinado no navegador
+    (épocas, mini-lotes, neurônios, taxa), treino vs. validação e parada antecipada; dígitos
+    escritos à mão com `MLPClassifier`.
 
 Cada passo tem uma aba **Python** com o mesmo conceito em NumPy, pandas e scikit-learn, e cada
 checagem tem um **desafio em Python** com teste automático. O código é editável e roda no próprio
@@ -102,7 +109,7 @@ scikit-learn e matplotlib instalados.
 server/                     servidor local do tutor (plugin Vite): guard, rotas SSE, provedores
 src/
   data/                     datasets e matemática dos labs (apartamentos, namoro, delivery,
-                            crédito, fraude, mercado) + rng.ts, o sorteio igual ao do Python
+                            crédito, fraude, mercado, redes neurais) + rng.ts, o sorteio igual ao do Python
   tutor/                    painel "Tirar dúvida", contexto do passo, cliente SSE
   figures/                  figura isométrica (kernel hairline vendorizado) e o wrapper React
   labs/Plot.tsx             gráfico 2D, slider e readout no traço hairline
@@ -110,7 +117,7 @@ src/
     course.ts               trilha: módulos e aulas
     types.ts                LessonDef / QuizQuestion
     StepLayout.tsx          layout de um passo (texto + figura | laboratório)
-    l1-… a l9-…             as aulas
+    l1-… a l12-…            as aulas
     py/                     o código Python de cada passo e os desafios (index.ts registra tudo)
   LessonView.tsx            sidebar do curso, stepper "Nesta aula", navegação
   py/                       worker do Pyodide, runtime e editor de código

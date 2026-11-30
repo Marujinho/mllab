@@ -72,6 +72,19 @@ export const CONCEPTS: Concept[] = [
   { term: 'Split temporal', def: 'Separar treino e teste no tempo, com o teste sempre depois do treino.', lesson: 'prevendo-mercado', step: 2 },
   { term: 'Baseline', def: 'Regra boba (“sempre sobe”, “nunca é fraude”) que o modelo precisa vencer.', lesson: 'prevendo-mercado', step: 3 },
   { term: 'Backtest', def: 'Testar uma estratégia em dados do passado. Bom demais costuma ser vazamento.', lesson: 'prevendo-mercado', step: 3 },
+  { term: 'Neurônio artificial', def: 'Soma ponderada das features mais o viés, passada por uma ativação. Um neurônio sozinho é uma regressão logística.', formula: 'z = w·x + b', lesson: 'neuronio', step: 0 },
+  { term: 'Função de ativação', def: 'O que o neurônio faz com a soma antes de responder: degrau, sigmoide, ReLU.', lesson: 'neuronio', step: 1 },
+  { term: 'ReLU', def: 'Ativação que devolve zero para soma negativa e a própria soma para positiva.', formula: 'max(0, z)', lesson: 'neuronio', step: 1 },
+  { term: 'Rede neural', def: 'Neurônios em camadas: a saída de uma camada é a entrada da próxima.', lesson: 'neuronio', step: 3 },
+  { term: 'Camada escondida', def: 'Os neurônios entre a entrada e a saída; deixam a rede desenhar fronteiras curvas.', lesson: 'neuronio', step: 3 },
+  { term: 'Passada para frente', def: 'Calcular a saída da rede camada a camada, da entrada até a previsão.', formula: 'h = ReLU(W1·x + b1); ŷ = w2·h + b2', lesson: 'backpropagation', step: 0 },
+  { term: 'Regra da cadeia', def: 'O efeito de um peso no erro é o produto dos efeitos de cada elo do caminho.', formula: '∂erro/∂w = ∂erro/∂ŷ · ∂ŷ/∂w', lesson: 'backpropagation', step: 1 },
+  { term: 'Backpropagation', def: 'Calcula o gradiente de todos os pesos numa só passada de trás para frente.', lesson: 'backpropagation', step: 2 },
+  { term: 'Diferença finita', def: 'Conferir um gradiente empurrando o peso um pouquinho para os dois lados.', formula: '(f(w+ε) − f(w−ε)) / 2ε', lesson: 'backpropagation', step: 2 },
+  { term: 'Época', def: 'Uma passada por todos os exemplos de treino.', lesson: 'treinando-rede', step: 0 },
+  { term: 'Mini-lote', def: 'Grupo de exemplos usado em cada passo do gradiente.', lesson: 'treinando-rede', step: 0 },
+  { term: 'Conjunto de validação', def: 'Exemplos separados do treino, usados para acompanhar o overfitting durante o treino.', lesson: 'treinando-rede', step: 2 },
+  { term: 'Parada antecipada (early stopping)', def: 'Guardar a época de menor erro de validação e parar depois de N épocas sem melhora.', lesson: 'treinando-rede', step: 3 },
 ];
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

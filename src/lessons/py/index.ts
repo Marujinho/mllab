@@ -8,6 +8,9 @@ import { challenge6, python6 } from './l6';
 import { challenge7, python7 } from './l7';
 import { challenge8, python8 } from './l8';
 import { challenge9, python9 } from './l9';
+import { challenge10, python10 } from './l10';
+import { challenge11, python11 } from './l11';
+import { challenge12, python12 } from './l12';
 
 /** O Python de cada aula, sem React: o pnpm check:python roda tudo num Python local. */
 export interface PyLesson {
@@ -26,4 +29,7 @@ export const PY_LESSONS: PyLesson[] = [
   { id: 'arvores-de-decisao', python: python7, challenge: challenge7 },
   { id: 'metricas', python: python8, challenge: challenge8 },
   { id: 'prevendo-mercado', python: python9, challenge: challenge9 },
+  { id: 'neuronio', python: python10, challenge: challenge10 },
+  { id: 'backpropagation', python: python11, challenge: challenge11 },
+  { id: 'treinando-rede', python: python12, challenge: challenge12 },
 ];
