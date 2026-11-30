@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import type { LessonDef } from './lessons/types';
+import { CodeEditor } from './py/CodeEditor';
+import { markChallenge, markDone, useProgress } from './progress';
+
+export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: string; title: string } }) {
+  const [picks, setPicks] = useState<Record<number, number>>({});
+  const progress = useProgress();
+  const challengeDone = progress[lesson.id]?.challenge ?? false;
+  const right = lesson.quiz.filter((q, i) => picks[i] === q.answer).length;
+  const allRight = right === lesson.quiz.length;
+  useEffect(() => {
+    if (allRight) markDone(lesson.id);
+  }, [allRight, lesson.id]);
+
+  return (
+    <div className="quiz">
+      <p className="muted">
+        {lesson.quiz.length} perguntas rápidas. Acerte todas para concluir a aula.
+      </p>
+      <ol>
+        {lesson.quiz.map((q, i) => {
+          const pick = picks[i];
+          return (
+            <li key={i} className="quiz-q">
+              <p className="quiz-prompt">{q.q}</p>
+              <div className="quiz-options" role="radiogroup" aria-label={q.q}>
+                {q.options.map((o, j) => {
+                  const chosen = pick === j;
+                  const cls = chosen ? (j === q.answer ? 'opt is-right' : 'opt is-wrong') : 'opt';
+                  return (
+                    <button
+                      key={j}
+                      type="button"
+                      role="radio"
+                      aria-checked={chosen}
+                      className={cls}
+                      onClick={() => setPicks({ ...picks, [i]: j })}
+                    >
+                      <span className="opt-key num">{String.fromCharCode(65 + j)}</span>
+                      {o}
+                    </button>
+                  );
+                })}
+              </div>
+              {pick !== undefined ? (
+                <p className={pick === q.answer ? 'quiz-why ok' : 'quiz-why bad'}>
+                  {pick === q.answer ? 'Isso. ' : 'Ainda não. '}
+                  {pick === q.answer ? q.why : 'Tente outra opção.'}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+      <div className={allRight ? 'quiz-result done' : 'quiz-result'}>
+        <span className="num">
+          {right} / {lesson.quiz.length}
+        </span>
+        {allRight ? (
+          <>
+            <span>Aula concluída.</span>
+            {next ? (
+              <a className="button primary" href={next.href}>
+                Próxima: {next.title} →
+              </a>
+            ) : (
+              <span className="muted">Você terminou o módulo de fundamentos.</span>
+            )}
+          </>
+        ) : null}
+      </div>
+
+      <section className="challenge" aria-labelledby="challenge-title">
+        <h4 id="challenge-title">
+          Desafio em Python <span className="muted">· opcional</span>
+          {challengeDone ? <span className="badge">✓ resolvido</span> : null}
+        </h4>
+        <p>{lesson.challenge.prompt}</p>
+        <CodeEditor
+          storageKey={`${lesson.id}/desafio`}
+          initial={lesson.challenge.starter}
+          test={lesson.challenge.test}
+          runLabel="Rodar e testar"
+          onResult={(r) => {
+            if (!r.error && !r.stopped) markChallenge(lesson.id);
+          }}
+        />
+      </section>
+    </div>
+  );
+}

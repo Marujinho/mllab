@@ -1,0 +1,175 @@
+import { useEffect } from 'react';
+import { COURSE, LESSONS, lessonById, moduleOf } from './lessons/course';
+import { markSeen, resetProgress, useProgress } from './progress';
+import { StepCode } from './lessons/StepLayout';
+import { Quiz } from './Quiz';
+import { hrefOf } from './routes';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function Sidebar({ currentId }: { currentId: string }) {
+  const progress = useProgress();
+  const total = LESSONS.length;
+  const done = LESSONS.filter((l) => progress[l.id]?.done).length;
+  return (
+    <nav className="course" aria-label="Trilha do curso">
+      <div className="course-head">
+        <span>Curso</span>
+        <span className="muted num">{total} aulas</span>
+      </div>
+      <ol className="modules">
+        {COURSE.map((m, mi) => {
+          const mDone = m.lessons.filter((l) => progress[l.id]?.done).length;
+          return (
+            <li key={m.id} className={m.lessons.length ? 'module' : 'module soon'}>
+              <div className="module-title">
+                <span>
+                  <span className="num">{pad(mi + 1)}.</span> {m.title}
+                </span>
+                <span className="num muted">
+                  {m.lessons.length ? `${mDone}/${m.lessons.length}` : 'em breve'}
+                </span>
+              </div>
+              <ol className="lessons">
+                {m.lessons.map((l) => {
+                  const state = progress[l.id]?.done ? 'done' : progress[l.id]?.seen.length ? 'started' : 'new';
+                  return (
+                    <li key={l.id}>
+                      <a
+                        href={hrefOf({ screen: 'lesson', lessonId: l.id, step: 0 })}
+                        aria-current={l.id === currentId ? 'page' : undefined}
+                        className={`lesson-link ${state}`}
+                      >
+                        <span className="lesson-mark" aria-hidden="true" />
+                        {l.title}
+                        <span className="sr-only">
+                          {state === 'done' ? ' (concluída)' : state === 'started' ? ' (em andamento)' : ''}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+                {(m.soon ?? []).map((t) => (
+                  <li key={t} className="lesson-link soon">
+                    <span className="lesson-mark" aria-hidden="true" />
+                    {t}
+                  </li>
+                ))}
+              </ol>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="course-foot">
+        <span>Progresso</span>
+        <span className="meter" aria-hidden="true">
+          <span style={{ width: `${(done / total) * 100}%` }} />
+        </span>
+        <span className="num">
+          {done} / {total}
+        </span>
+        {done > 0 ? (
+          <button type="button" className="link-button" onClick={resetProgress}>
+            zerar
+          </button>
+        ) : null}
+      </div>
+    </nav>
+  );
+}
+
+export function LessonView({ lessonId, step }: { lessonId: string; step: number }) {
+  const lesson = lessonById(lessonId);
+  const progress = useProgress();
+
+  useEffect(() => {
+    if (lesson) markSeen(lesson.id, step);
+    document.querySelector('main')?.scrollTo({ top: 0 });
+  }, [lesson, step]);
+
+  if (!lesson) {
+    return (
+      <section className="home">
+        <h2>Aula não encontrada</h2>
+        <a className="button" href={hrefOf({ screen: 'home' })}>
+          Voltar ao início
+        </a>
+      </section>
+    );
+  }
+
+  const idx = LESSONS.indexOf(lesson);
+  const mod = moduleOf(lesson.id);
+  const nextLesson = LESSONS[idx + 1];
+  const quizStep = lesson.steps.length;
+  const s = Math.min(Math.max(step, 0), quizStep);
+  const titles = [...lesson.steps, 'Checagem'];
+  const seen = progress[lesson.id]?.seen ?? [];
+  const href = (n: number) => hrefOf({ screen: 'lesson', lessonId: lesson.id, step: n });
+  const { Body } = lesson;
+
+  return (
+    <div className="course-layout">
+      <Sidebar currentId={lesson.id} />
+      <article className="lesson" aria-labelledby="lesson-title">
+        <header className="lesson-head">
+          <p className="eyebrow num">
+            {mod?.title} · aula {pad(idx + 1)} · {lesson.minutes} min
+          </p>
+          <h2 id="lesson-title">{lesson.title}</h2>
+          <p className="muted">{lesson.summary}</p>
+        </header>
+
+        <div className="lesson-panel">
+          <h3 className="step-title">
+            <span className="num muted">{pad(s + 1)}</span> {titles[s]}
+          </h3>
+          {s < quizStep ? (
+            <StepCode.Provider value={{ key: `${lesson.id}/${s}`, code: lesson.python[s] ?? '' }}>
+              <Body key={lesson.id} step={s} />
+            </StepCode.Provider>
+          ) : (
+            <Quiz
+              key={lesson.id}
+              lesson={lesson}
+              {...(nextLesson
+                ? { next: { href: hrefOf({ screen: 'lesson', lessonId: nextLesson.id, step: 0 }), title: nextLesson.title } }
+                : {})}
+            />
+          )}
+        </div>
+
+        <nav className="in-lesson" aria-label="Nesta aula">
+          <span className="eyebrow">Nesta aula</span>
+          <ol className="stepper">
+            {titles.map((t, i) => {
+              const state = i === s ? 'current' : seen.includes(i) || (i === quizStep && progress[lesson.id]?.done) ? 'seen' : '';
+              return (
+                <li key={t} className={state}>
+                  <a href={href(i)} aria-current={i === s ? 'step' : undefined}>
+                    <span className="step-dot num">{i === quizStep ? '✓' : i + 1}</span>
+                    <span className="step-name">{t}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="step-nav">
+            {s > 0 ? (
+              <a className="button" href={href(s - 1)}>
+                ← Anterior
+              </a>
+            ) : (
+              <span />
+            )}
+            {s < quizStep ? (
+              <a className="button primary" href={href(s + 1)}>
+                {s + 1 === quizStep ? 'Checagem →' : 'Próximo →'}
+              </a>
+            ) : null}
+          </div>
+        </nav>
+      </article>
+    </div>
+  );
+}

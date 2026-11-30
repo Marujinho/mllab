@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+
+# pipeline runtime state (see CLAUDE.md § Hooks)
+.claude/.stage
+.claude/STOP
+.claude/audit/
+.claude/settings.local.json
+__pycache__/
