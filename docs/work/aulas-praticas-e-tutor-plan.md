@@ -133,3 +133,47 @@ Cada uma: `src/data/<tema>.ts` + teste, `src/lessons/lN-<id>.tsx`, `src/lessons/
 
 ## Verification
 PRD §18: `pnpm typecheck && pnpm test && pnpm build && pnpm check:python`; `grep -ri anthropic dist` vazio; `pnpm dev` + curl do status (same-origin e Origin alheio); uma pergunta real pelo provedor disponível.
+
+## Implementation
+
+**Branch**: `feature/aulas-praticas-e-tutor` · **Base**: `main` · **Date**: 2026-11-30
+
+| Task | Commit | Check | Lint / Types / Tests |
+|---|---|---|---|
+| T1 | `95434c8` | ✅ check:python verde (paridade do sorteio TS/Python) | — / ✅ / ✅ |
+| T2 | `cb750e8` | ✅ | — / ✅ / ✅ |
+| T3 | `07262bb` | ✅ | — / ✅ / ✅ |
+| T4 | `709bfd8` | ✅ | — / ✅ / ✅ |
+| T5 | `d1281d2` | ✅ | — / ✅ / ✅ |
+| T6 | `4e2121f` | ✅ | — / ✅ / ✅ |
+| T7 | `158bf96` | ✅ | — / ✅ / ✅ |
+| T8 | `150078d` | ✅ | — / ✅ / ✅ |
+| T9 | `d144544` | ✅ | — / ✅ / ✅ |
+| T10 | `9a57383` | ✅ | — / ✅ / ✅ |
+| T11 | `302639f` | ✅ + chamada real pela assinatura | — / ✅ / ✅ |
+| T12 | `a0a5d19`, `02ddfb7` | ✅ + verificação no navegador | — / ✅ / ✅ |
+| T13 | `bcd7f07` | leitura | — |
+
+Final: `pnpm test` 207 testes (12 arquivos), `pnpm check:python` 44, `pnpm typecheck` e `pnpm build` verdes. Não há linter configurado no projeto.
+
+### Deviations
+- **T2–T7** — escritos por subagentes em paralelo; eu revisei, registrei e commitei. Ordem de commit difere da numeração das aulas (T4 depende dos dados da T2, commitados antes).
+- **T7** — a série de preços tem tendência que alterna a cada ~42 pregões (±0,3%/dia) em vez de "deriva pequena": num passeio aleatório puro o split embaralhado não fica melhor que o temporal, e o passo 3 precisa disso para ser verdade nos dados.
+- **T12** — achado no navegador: a mensagem do tutor tinha a classe `tutor` e herdava `position: fixed` do painel; renomeado para `from-user`/`from-tutor`. Em telas ≥ 1100 px o painel empurra a aula.
+
+### Definition of Done
+- [x] Todo Must atende o critério de aceite — testes por FR + verificação manual
+- [x] `pnpm typecheck`, `pnpm test`, `pnpm build` verdes
+- [x] Snippets Python e desafios rodam (`pnpm check:python`, Python 3.15 local com numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1)
+- [x] Tutor verificado com `pnpm dev`: status, 403 para Origin alheio, resposta real em streaming pela assinatura, painel no navegador
+- [x] README atualizado
+- [ ] Provedor API com chave real — não testado (não há `ANTHROPIC_API_KEY` na máquina); coberto por testes com stream falso
+- [ ] Python dentro do Pyodide — os snippets rodaram num Python local, não no navegador; versões do Pyodide podem diferir
+
+### Verification
+- `curl …/__mllab/tutor/status` → `{"subscription":true,"api":false,"model":"claude-opus-5-5"}`; POST com `Origin: https://evil.example` → 403 (logado).
+- Pergunta real pelo painel na aula 04, passo 3: resposta em streaming citando os bairros e a variável `taxa_match` do código do passo.
+- `dist/` não contém o SDK; só aparecem os textos de instrução que citam `ANTHROPIC_API_KEY`.
+
+### Inherited failures
+none (o projeto não tinha testes)
