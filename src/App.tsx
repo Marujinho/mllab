@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AccountMenu } from './account/AccountMenu';
-import { initAccount } from './account/client';
+import { initAccount, useAccount } from './account/client';
 import { Concepts } from './Concepts';
 import { LESSONS } from './lessons/course';
 import { LessonView } from './LessonView';
@@ -71,6 +71,7 @@ function Screen({ route }: { route: Route }) {
 export function App() {
   const route = useRoute();
   const first = LESSONS[0];
+  const account = useAccount();
   useEffect(() => {
     void initAccount();
   }, []);
@@ -96,9 +97,12 @@ export function App() {
       <main>
         <Screen route={route} />
       </main>
-      <footer className="app-footer">
-        <a href={hrefOf({ screen: 'privacy' })}>Privacidade</a>
-      </footer>
+      {/* O aviso fala do login: some onde o site não tem login (build estático). */}
+      {account.kind === 'off' ? null : (
+        <footer className="app-footer">
+          <a href={hrefOf({ screen: 'privacy' })}>Privacidade</a>
+        </footer>
+      )}
     </div>
   );
 }

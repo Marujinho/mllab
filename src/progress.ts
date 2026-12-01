@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { Progress } from './account/protocol';
+import { sanitizeProgress, type Progress } from './account/protocol';
 import { browserStorage } from './theme/theme';
 
 const KEY = 'mllab:progress';
@@ -8,7 +8,8 @@ function read(): Progress {
   try {
     const raw = browserStorage()?.getItem(KEY);
     const v: unknown = raw ? JSON.parse(raw) : {};
-    return v && typeof v === 'object' ? (v as Progress) : {};
+    // Dado velho ou corrompido (aula sem `seen`, passo fora da aula) não derruba a trilha.
+    return v && typeof v === 'object' && !Array.isArray(v) ? sanitizeProgress(v as Progress) : {};
   } catch {
     return {};
   }

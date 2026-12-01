@@ -101,13 +101,23 @@ async function loadAccount(): Promise<void> {
 }
 
 /** Vai para o Google e volta para a mesma tela, com a aula no hash (FR-1). */
-export async function signIn(): Promise<void> {
+export async function signIn(): Promise<boolean> {
   const url = new URL(window.location.href);
   url.searchParams.delete('error');
   url.searchParams.delete('error_description');
   const here = url.toString();
-  const client = await authClient();
-  await client.signIn.social({ provider: 'google', callbackURL: here, errorCallbackURL: here });
+  try {
+    const client = await authClient();
+    const { error } = await client.signIn.social({
+      provider: 'google',
+      callbackURL: here,
+      errorCallbackURL: here,
+    });
+    // Sucesso redireciona para o Google; erro volta aqui, sem redirecionar.
+    return !error;
+  } catch {
+    return false;
+  }
 }
 
 /** Sai: revoga a sessão no servidor e limpa o progresso deste navegador (FR-9). */
@@ -133,6 +143,8 @@ export async function deleteAccount(): Promise<'ok' | 'stale' | 'error'> {
 
 /** O "zerar" da trilha: logado, zera a conta também (FR-8). false se a conta não zerou. */
 export async function resetAll(): Promise<boolean> {
+  // Ainda descobrindo a sessão: espera, senão zera só o local e a conta traz tudo de volta.
+  await initAccount();
   if (state.kind !== 'in') {
     resetProgress();
     return true;
