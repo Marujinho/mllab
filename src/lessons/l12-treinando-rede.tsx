@@ -41,7 +41,8 @@ const CHURNED = SUBSCRIBERS.filter((s) => s.churn).length;
 
 const pct = (v: number) => `${fmt(v * 100, 0)}%`;
 const f3 = (v: number) => fmt(v, 3);
-const make = (c: Config) => createTrainer({ ...c, seed: TRAIN_SEED });
+// Com a paciência, a 'melhor época' e a rede dela são as que a parada antecipada devolveria.
+const make = (c: Config) => createTrainer({ ...c, seed: TRAIN_SEED, patience: PATIENCE });
 const stepsPerEpoch = (batch: number) => (batch <= 0 ? 1 : Math.ceil(CHURN_TRAIN_N / batch));
 
 /* A região de decisão: horas por semana × meses de assinatura. */

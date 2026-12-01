@@ -9,6 +9,7 @@ export interface AccountEnv {
 }
 
 const MIN_SECRET = 32;
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 /**
  * Lê o ambiente. Faltou algo → null (site sem login). Valor presente mas inseguro → lança,
@@ -31,5 +32,8 @@ export function readAccountEnv(env: Record<string, string | undefined>): Account
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:')
     throw new Error('BETTER_AUTH_URL inválida');
+  // http só no próprio computador: publicado, o cookie de sessão precisa de Secure (A02).
+  if (url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname))
+    throw new Error('BETTER_AUTH_URL precisa de https fora do 127.0.0.1/localhost');
   return { databaseUrl, secret, baseUrl: url.origin, googleId, googleSecret };
 }

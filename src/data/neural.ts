@@ -503,6 +503,11 @@ export interface TrainConfig {
   /** Tamanho do mini-lote (0 ou ≥ n = o lote inteiro). */
   batch: number;
   seed: number;
+  /**
+   * Paciência da parada antecipada: com ela, `best` para de mudar quando passam tantas épocas sem
+   * melhorar a validação (a mesma regra de `earlyStopping`). Sem ela, `best` é o mínimo de todas.
+   */
+  patience?: number;
 }
 
 export interface EpochRecord {
@@ -522,8 +527,13 @@ export interface Trainer {
   /** O histórico, uma entrada por época treinada (a entrada 0 é antes de treinar). */
   readonly history: readonly EpochRecord[];
   readonly diverged: boolean;
-  /** A época com o menor erro de validação até agora, e a rede daquele momento. */
+  /**
+   * A época com o menor erro de validação até agora (ou até a parada antecipada, se houver
+   * paciência), e a rede daquele momento.
+   */
   readonly best: { epoch: number; net: Mlp };
+  /** A época em que a parada antecipada pararia, ou null se ainda não parou (ou sem paciência). */
+  readonly stoppedAt: number | null;
   /** Treina mais k épocas (para de vez se divergir). */
   run(k: number): void;
 }
@@ -559,6 +569,7 @@ export function createTrainer(
   });
   const history: EpochRecord[] = [record(0)];
   let best = { epoch: 0, net };
+  let stoppedAt: number | null = null;
 
   const epochOnce = () => {
     for (let i = n - 1; i > 0; i--) {
@@ -583,7 +594,10 @@ export function createTrainer(
     const r = record(history.length);
     if (!Number.isFinite(r.train) || !Number.isFinite(r.val) || r.train > DIVERGED_LOSS) return false;
     history.push(r);
-    if (r.val < (history[best.epoch]?.val ?? Infinity)) best = { epoch: r.epoch, net };
+    if (stoppedAt === null) {
+      if (r.val < (history[best.epoch]?.val ?? Infinity)) best = { epoch: r.epoch, net };
+      else if (config.patience !== undefined && r.epoch - best.epoch >= config.patience) stoppedAt = r.epoch;
+    }
     return true;
   };
 
@@ -600,6 +614,9 @@ export function createTrainer(
     },
     get best() {
       return best;
+    },
+    get stoppedAt() {
+      return stoppedAt;
     },
     run(k: number) {
       for (let e = 0; e < k && !diverged; e++) if (!epochOnce()) diverged = true;

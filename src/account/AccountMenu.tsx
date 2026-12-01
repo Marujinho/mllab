@@ -9,6 +9,7 @@ export function AccountMenu() {
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
+  const [signInFailed, setSignInFailed] = useState(false);
 
   if (account.kind === 'off') return null;
   if (account.kind === 'loading')
@@ -17,6 +18,11 @@ export function AccountMenu() {
   if (account.kind === 'out') {
     return (
       <div className="account">
+        {signInFailed ? (
+          <span className="account-message" role="alert">
+            Não deu para abrir o login agora. Tente de novo.
+          </span>
+        ) : null}
         {account.message ? (
           <span className="account-message" role="status">
             {account.message}
@@ -31,7 +37,12 @@ export function AccountMenu() {
           disabled={busy}
           onClick={() => {
             setBusy(true);
-            void signIn().catch(() => setBusy(false));
+            setSignInFailed(false);
+            void signIn().then((ok) => {
+              if (ok) return;
+              setBusy(false);
+              setSignInFailed(true);
+            });
           }}
         >
           Entrar com Google

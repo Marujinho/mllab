@@ -116,7 +116,8 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
   };
 
   useEffect(() => {
-    if (lesson) markSeen(lesson.id, step);
+    // O passo da URL é limitado à aula (#aula-x-0 ou #aula-x-99 não viram passo -1 ou 98).
+    if (lesson) markSeen(lesson.id, Math.min(Math.max(step, 0), lesson.steps.length));
     document.querySelector('main')?.scrollTo({ top: 0 });
   }, [lesson, step]);
 

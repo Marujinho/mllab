@@ -123,9 +123,16 @@ function Body({ step }: { step: number }) {
       setRunning(false);
       return;
     }
-    const id = setTimeout(one, 260);
+    const id = setTimeout(() => {
+      const n = kStep(Z, st);
+      if (n === st) return;
+      setSt(n);
+      setHist((h) => [...h, stateInertia(Z, n)]);
+    }, 260);
     return () => clearTimeout(id);
-  }, [running, st]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running, st]);
+  // Trocar de passo para a animação (o corpo é o mesmo entre passos da aula).
+  useEffect(() => setRunning(false), [step]);
 
   if (step === 0) {
     return (

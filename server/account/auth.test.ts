@@ -33,6 +33,18 @@ describe('readAccountEnv', () => {
     expect(readAccountEnv({})).toBeNull();
   });
 
+  it('http só no próprio computador; publicado exige https (A02)', () => {
+    expect(readAccountEnv({ ...ENV, BETTER_AUTH_URL: 'http://127.0.0.1:5174' })?.baseUrl).toBe(
+      'http://127.0.0.1:5174',
+    );
+    expect(readAccountEnv({ ...ENV, BETTER_AUTH_URL: 'http://localhost:4174' })?.baseUrl).toBe(
+      'http://localhost:4174',
+    );
+    expect(() => readAccountEnv({ ...ENV, BETTER_AUTH_URL: 'http://mllab.vercel.app' })).toThrow(
+      /https/,
+    );
+  });
+
   it('recusa secret curto e URL inválida (A04, A02)', () => {
     expect(() => readAccountEnv({ ...ENV, BETTER_AUTH_SECRET: 's'.repeat(31) })).toThrow(/32/);
     expect(() => readAccountEnv({ ...ENV, BETTER_AUTH_URL: 'mllab' })).toThrow(/inválida/);

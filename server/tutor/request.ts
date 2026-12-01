@@ -37,7 +37,11 @@ export function parseChatRequest(body: unknown): ChatRequest {
   if (h.length > LIMITS.history) throw new Refusal(413, `history passa de ${String(LIMITS.history)} mensagens`);
   const history: TutorTurn[] = h.map((m: unknown, i) => {
     if (!isObject(m) || (m.role !== 'user' && m.role !== 'tutor')) throw new Refusal(400, `history[${String(i)}] inválido`);
-    return { role: m.role, text: text(m.text, `history[${String(i)}].text`, LIMITS.historyText) };
+    // Turno vazio seria recusado pela API da Anthropic; o servidor é a fronteira (A08).
+    return {
+      role: m.role,
+      text: text(m.text, `history[${String(i)}].text`, LIMITS.historyText, { required: true }),
+    };
   });
   if (history.reduce((n, m) => n + m.text.length, 0) > LIMITS.historyTotal)
     throw new Refusal(413, `history passa de ${String(LIMITS.historyTotal)} caracteres`);
