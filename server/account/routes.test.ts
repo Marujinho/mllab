@@ -264,3 +264,94 @@ it('a instância de teste satisfaz a interface usada pelas rotas', () => {
   const typed: AccountAuth = auth;
   expect(typed).toBeDefined();
 });
+
+describe('minimização e endurecimento (revisão)', () => {
+  const userIdOf = async (cookie: string) =>
+    (await auth.api.getSession({ headers: new Headers({ cookie }) }))?.user.id ?? '';
+
+  it('sessão não guarda IP nem navegador (LGPD art. 6, III)', async () => {
+    const rows = await pg.query<{ ip: string | null; ua: string | null }>(
+      `select "ipAddress" as ip, "userAgent" as ua from session`,
+    );
+    expect(rows.rows.length).toBeGreaterThan(0);
+    for (const r of rows.rows) expect(r).toEqual({ ip: null, ua: null });
+  });
+
+  it('a conta Google não guarda tokens (A04, LGPD art. 6, III)', async () => {
+    const ctx = await auth.$context;
+    const userId = await userIdOf(cookieA);
+    await ctx.internalAdapter.createAccount({
+      userId,
+      providerId: 'google',
+      accountId: 'g-1',
+      accessToken: 'at',
+      refreshToken: 'rt',
+      idToken: 'it',
+    });
+    const row = (
+      await pg.query<Record<string, unknown>>(
+        `select "accessToken", "refreshToken", "idToken" from account where "userId" = $1`,
+        [userId],
+      )
+    ).rows[0];
+    expect(row).toEqual({ accessToken: null, refreshToken: null, idToken: null });
+  });
+
+  it('login novo apaga as sessões vencidas da mesma pessoa', async () => {
+    const userId = await userIdOf(cookieA);
+    await pg.query(
+      `insert into session (id, "userId", token, "expiresAt", "createdAt", "updatedAt") values ('velha', $1, 'tv', now() - interval '1 day', now() - interval '31 day', now() - interval '31 day')`,
+      [userId],
+    );
+    const t = (await auth.$context).test;
+    await t.login({ userId });
+    const left = await pg.query(`select id from session where id = 'velha'`);
+    expect(left.rows).toHaveLength(0);
+  });
+
+  it('rotas do Better Auth que o site não usa estão desligadas', async () => {
+    expect((await call('GET', '/api/auth/get-access-token', { cookie: cookieA })).status).toBe(404);
+    expect(
+      (await call('POST', '/api/auth/update-user', { cookie: cookieA, body: { name: 'x' } }))
+        .status,
+    ).toBe(404);
+    expect(
+      (
+        await call('POST', '/api/auth/link-social', {
+          cookie: cookieA,
+          body: { provider: 'google' },
+        })
+      ).status,
+    ).toBe(404);
+    expect(
+      (await call('POST', '/api/auth/delete-user', { cookie: cookieA, body: {} })).status,
+    ).toBe(404);
+  });
+
+  it('apagar a conta exige login recente (sessão de mais de 24 h → 403)', async () => {
+    await pg.query(`update session set "createdAt" = now() - interval '2 day'`);
+    const r = await call('DELETE', '/api/account', { cookie: cookieA, body: { confirm: true } });
+    expect(r.status).toBe(403);
+    expect(await count('"user"', 'id', await userIdOf(cookieA))).toBe(1);
+  });
+
+  it('métodos que são chaves do protótipo → 405, não 500', async () => {
+    for (const m of ['toString', 'constructor', 'hasOwnProperty'])
+      expect((await call(m, '/api/progress', { cookie: cookieA })).status, m).toBe(405);
+  });
+
+  it('sessão renovada no pedido: o cookie novo volta na resposta', async () => {
+    await pg.query(
+      `update session set "updatedAt" = now() - interval '2 day', "expiresAt" = now() + interval '1 hour'`,
+    );
+    const r = await call('GET', '/api/progress', { cookie: cookieA });
+    expect(r.status).toBe(200);
+    expect(r.headers.getSetCookie().some((c) => c.includes('session_token'))).toBe(true);
+  });
+});
+
+async function count(table: string, col: string, id: string) {
+  return (
+    await pg.query<{ n: number }>(`select count(*)::int as n from ${table} where ${col} = $1`, [id])
+  ).rows[0]?.n;
+}

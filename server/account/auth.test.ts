@@ -74,7 +74,9 @@ describe('authOptions', () => {
       plugins: [testUtils()],
     });
     const typed: AccountAuth = auth;
-    expect(await typed.api.getSession({ headers: new Headers() })).toBeNull();
+    expect(
+      (await typed.api.getSession({ headers: new Headers(), returnHeaders: true })).response,
+    ).toBeNull();
 
     const signIn = (origin: string, callbackURL: string, cookie?: string) =>
       auth.handler(
