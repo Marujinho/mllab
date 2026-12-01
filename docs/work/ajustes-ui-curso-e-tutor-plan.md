@@ -152,3 +152,37 @@ No tutor, o bloco de conexão e a dica saem do fluxo e viram um toast absoluto (
 
 ## Verification
 `pnpm typecheck && pnpm test && pnpm build` verdes, `git diff main -- package.json pnpm-lock.yaml` sem mudança desta entrega e `grep -rn dangerouslySetInnerHTML src` vazio. Depois, no navegador, os passos 1–8 da PRD §18 com `MLLAB_TUTOR_FAKE=1 pnpm dev` em `http://127.0.0.1:5174`, em 1280 px e 375 px, temas claro e escuro, console sem erros.
+
+## Implementation
+
+**Branch**: `feature/ajustes-ui-curso-e-tutor` · **Base**: `feature/aulas-praticas-e-tutor` (PR #1 aberto; depois `main`) · **Date**: 2026-12-01
+
+| Task | Commit | Check | Lint / Types / Tests |
+|---|---|---|---|
+| T1 | `aec6c82`, `be31744` (prettier) | ✅ 5 testes | — (sem script de lint) / ✅ / ✅ 382 |
+| T2 | `f28983e` | ✅ navegador | — / ✅ / ✅ 382 |
+| T3 | `3d7bbb4`, `be31744` (prettier) | ✅ 6 testes | — / ✅ / ✅ 388 |
+| T4 | `0ba85b9`, `948b053` (fix) | ✅ navegador | — / ✅ / ✅ 388 |
+| T5 | `4ec0601`, `6db6041` (fix) | ✅ navegador | — / ✅ / ✅ 388 |
+| T6 | `7ae1b09` | ✅ `grep` + navegador | — / ✅ / ✅ 388 |
+
+### Deviations
+- **T2–T6**: a checagem no navegador foi feita numa passada única no fim, não depois de cada tarefa. Cada commit passou typecheck e testes antes do próximo.
+- **T4**: o plano mandava chamar `close()` no cleanup. No StrictMode, isso dispara o evento `close` depois do remount e fecha o modal recém-aberto. O cleanup agora só devolve o foco, e o elemento anterior é capturado uma vez, num `useState`. Sair do DOM já tira o dialog do top layer.
+- **T4**: sem `autoFocus` no link. O `showModal()` já foca o primeiro controle ("Próxima").
+- **T5**: o plano dizia `top: 64px` no toast. Com o seletor de provedor, o cabeçalho quebra em várias linhas e o toast o cobria. Agora o toast fica num wrapper `.tutor-body` (relativo) junto com a lista, com `top: 0`, sempre abaixo do `<hr>`.
+- **Prettier**: só os arquivos novos foram formatados. `TutorPanel.tsx`, `LessonView.tsx`, `Quiz.tsx`, `App.tsx` e `styles.css` já estavam fora do Prettier na base. Reformatar mexeria em linhas que não são desta entrega.
+
+### Definition of Done
+- [x] Todo Must atende ao critério: FR-1/2 (esconder → outra aula → recarregar: continua escondida; `mllab:sidebar=closed`; `aria-expanded=false`; foco no lançador), FR-3 (sem scroll horizontal com o tutor aberto), FR-4 (abre na conclusão; revisita não abre), FR-5 ("Próxima: Montando uma base de dados →" leva ao passo 1; PCA → "Voltar ao início" → `#`), FR-6 (`:modal` true, Esc real fecha só o modal com o tutor aberto, foco volta para a última opção, clique no fundo fecha), FR-7 (toast `role="status"` some em 4 s, lista vazia), FR-8 (`.tutor-head + hr`), FR-9 (seletor no cabeçalho com os dois provedores), FR-10 (0 links `#conceitos`; a rota continua)
+- [x] `pnpm typecheck && pnpm test && pnpm build` verdes (388 testes)
+- [ ] Verificação em 375 px: a janela do Chrome não desce de 606 px. Testei em 606 px, já no layout de celular (≤ 860 px), sem scroll horizontal. Os 375 px exatos não foram verificados
+- [x] Temas claro e escuro: conferidos na tela. Console sem erros no fluxo completo
+- [ ] `prefers-reduced-motion`: as animações estão dentro de `@media (prefers-reduced-motion: no-preference)` (código), mas não emulei a preferência no navegador
+- [x] Nenhuma dependência nova: `git diff feature/aulas-praticas-e-tutor -- package.json pnpm-lock.yaml` vazio
+
+### Verification
+`pnpm typecheck` ✅ · `pnpm test` ✅ 388 passed · `pnpm build` ✅ · `grep -rn dangerouslySetInnerHTML src` vazio. Navegador: `MLLAB_TUTOR_FAKE=1 pnpm dev --port 5185` (a 5174 estava ocupada), passos 1–8 da PRD §18, com as exceções da DoD acima.
+
+### Inherited failures
+none
