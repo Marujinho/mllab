@@ -33,10 +33,12 @@ export function markSeen(lessonId: string, step: number) {
   write({ ...cache, [lessonId]: { ...cur, seen: [...cur.seen, step] } });
 }
 
-export function markDone(lessonId: string) {
+/** Devolve true só quando a aula passa de não concluída para concluída. */
+export function markDone(lessonId: string): boolean {
   const cur = cache[lessonId] ?? { seen: [], done: false };
-  if (cur.done) return;
+  if (cur.done) return false;
   write({ ...cache, [lessonId]: { ...cur, done: true } });
+  return true;
 }
 
 export function markChallenge(lessonId: string) {
