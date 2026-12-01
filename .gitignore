@@ -8,3 +8,8 @@ dist
 .claude/audit/
 .claude/settings.local.json
 __pycache__/
+
+# segredos locais e link da Vercel (login, PRD login-e-progresso-na-conta)
+.env*.local
+.env
+.vercel

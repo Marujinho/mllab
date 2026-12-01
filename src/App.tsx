@@ -1,6 +1,10 @@
+import { useEffect } from 'react';
+import { AccountMenu } from './account/AccountMenu';
+import { initAccount } from './account/client';
 import { Concepts } from './Concepts';
 import { LESSONS } from './lessons/course';
 import { LessonView } from './LessonView';
+import { Privacy } from './Privacy';
 import { hrefOf, type Route } from './routes';
 import { ThemeToggle } from './theme/ThemeToggle';
 import { useRoute } from './useRoute';
@@ -23,9 +27,6 @@ function Home() {
             {started ? `Continuar: ${first.title}` : 'Começar a primeira aula'}
           </a>
         ) : null}
-        <a className="button" href={hrefOf({ screen: 'concepts' })}>
-          Conceitos
-        </a>
       </nav>
       <ol className="home-lessons">
         {LESSONS.map((l, i) => (
@@ -53,6 +54,8 @@ function Screen({ route }: { route: Route }) {
       return <LessonView lessonId={route.lessonId} step={route.step} />;
     case 'concepts':
       return <Concepts />;
+    case 'privacy':
+      return <Privacy />;
     default:
       return (
         <section className="home">
@@ -68,6 +71,9 @@ function Screen({ route }: { route: Route }) {
 export function App() {
   const route = useRoute();
   const first = LESSONS[0];
+  useEffect(() => {
+    void initAccount();
+  }, []);
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -83,15 +89,16 @@ export function App() {
               Aulas
             </a>
           ) : null}
-          <a href={hrefOf({ screen: 'concepts' })} aria-current={route.screen === 'concepts' ? 'page' : undefined}>
-            Conceitos
-          </a>
         </nav>
+        <AccountMenu />
         <ThemeToggle />
       </header>
       <main>
         <Screen route={route} />
       </main>
+      <footer className="app-footer">
+        <a href={hrefOf({ screen: 'privacy' })}>Privacidade</a>
+      </footer>
     </div>
   );
 }
