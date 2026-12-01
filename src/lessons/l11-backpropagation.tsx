@@ -202,6 +202,12 @@ const pricePath = (net: Mlp, peak: number) =>
   }).join('L');
 const START_LOSS = meanLoss(RIDE_NET, RIDE_X, RIDE_Y, RIDE_KIND);
 
+/** Um passo de gradiente no lote inteiro, guardando o erro depois do passo. */
+const advance = (t: { net: Mlp; losses: number[] }) => {
+  const next = sgdStep(t.net, meanGrad(t.net, RIDE_X, RIDE_Y, RIDE_KIND), LR);
+  return { net: next, losses: [...t.losses, meanLoss(next, RIDE_X, RIDE_Y, RIDE_KIND)] };
+};
+
 function Body({ step }: { step: number }) {
   const [idx, setIdx] = useState(RIDE_FOCUS);
   const [wkey, setWkey] = useState<WKey>('w2_0');
@@ -211,11 +217,7 @@ function Body({ step }: { step: number }) {
   const [running, setRunning] = useState(0);
   const { net, losses } = train;
 
-  const stepOnce = () =>
-    setTrain((t) => {
-      const next = sgdStep(t.net, meanGrad(t.net, RIDE_X, RIDE_Y, RIDE_KIND), LR);
-      return { net: next, losses: [...t.losses, meanLoss(next, RIDE_X, RIDE_Y, RIDE_KIND)] };
-    });
+  const stepOnce = () => setTrain(advance);
   const reset = () => {
     setRunning(0);
     setTrain({ net: RIDE_NET, losses: [START_LOSS] });
@@ -224,11 +226,11 @@ function Body({ step }: { step: number }) {
   useEffect(() => {
     if (running <= 0) return;
     const id = setTimeout(() => {
-      stepOnce();
+      setTrain(advance);
       setRunning((r) => r - 1);
     }, 40);
     return () => clearTimeout(id);
-  }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running]);
 
   const ride = RIDES[idx];
   const x = ride ? rideInput(ride) : [0, 0];

@@ -105,6 +105,8 @@ export function Slider({ label, value, min, max, step, onChange, display }: Slid
         max={max}
         step={step}
         value={value}
+        // O leitor de tela lê o valor mostrado (ex.: "k = 31"), não o índice cru do slider.
+        aria-valuetext={display}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       <span className="num slider-value">{display}</span>

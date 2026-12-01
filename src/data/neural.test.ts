@@ -260,6 +260,24 @@ describe('aula 12: cancelamento de streaming', () => {
     expect(t.history).toHaveLength(106);
   });
 
+  it('com paciência, a melhor época e a rede dela são as da parada antecipada', () => {
+    const P = 30;
+    const t = createTrainer({ hidden: 8, lr: 0.3, batch: 10, seed: TRAIN_SEED, patience: P });
+    const free = createTrainer({ hidden: 8, lr: 0.3, batch: 10, seed: TRAIN_SEED });
+    t.run(400);
+    free.run(400);
+    const es = earlyStopping(
+      t.history.map((r) => r.val),
+      P,
+    );
+    expect(t.best.epoch).toBe(es.best);
+    expect(t.stoppedAt).toBe(es.stop);
+    expect(es.stop).not.toBeNull();
+    // Sem paciência, a melhor época pode vir bem depois de quando a parada antecipada pararia.
+    expect(free.best.epoch).toBeGreaterThanOrEqual(t.best.epoch);
+    expect(free.stoppedAt).toBeNull();
+  });
+
   it('é determinístico', () => {
     const a = createTrainer({ hidden: 4, lr: 0.3, batch: 10, seed: 3 });
     const b = createTrainer({ hidden: 4, lr: 0.3, batch: 10, seed: 3 });
