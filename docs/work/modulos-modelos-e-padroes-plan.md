@@ -74,3 +74,6 @@ Sete `LessonDef` no padrão de `src/lessons/l7-arvores-de-decisao.tsx`, cada uma
 
 ## Verification
 PRD §18.
+
+## Review (2026-12-01)
+Revisão independente sobre `79b8d54..HEAD`: 0 Critical, 0 High, 3 Medium, 7 Low. Corrigidos: contas na carga do app (curva do KNN 13× mais barata e em cache; K-means do cotovelo só quando o passo abre), afirmação de que XGBoost/LightGBM não rodam no navegador, teste do desafio 18 que aceitava centros incompletos, escolha de hiperparâmetro "olhando o teste" (texto agora pede validação), eixo cortado no passo 2 da aula 13, `early_stopping` descrito errado, exagero de velocidade no Naive Bayes, README. Abertos (Low): SVM ainda treina ~15 ms na carga; bundle 699 kB (era 523 kB); `eslint-disable` em l18 segue o padrão de l3/l11 (sem ESLint instalado); `rootFeatures` da aula 13 depende da ordem de sorteio de `fitForest`.

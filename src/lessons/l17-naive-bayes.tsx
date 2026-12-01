@@ -395,8 +395,8 @@ function Body({ step }: { step: number }) {
           <p>
             No scikit-learn são duas peças: <code>CountVectorizer</code> transforma o texto em contagens e{' '}
             <code>MultinomialNB</code> faz exatamente a conta do passo anterior. Treinar é{' '}
-            <strong>contar palavras numa passada só</strong>: milissegundos, mesmo com milhões de
-            mensagens. Prever é somar pontos.
+            <strong>contar palavras numa passada só</strong>: milissegundos para milhares de
+            mensagens, segundos para milhões. Prever é somar pontos.
           </p>
           <p>
             Nas {TEST.length} mensagens de teste, acertou {pct(TEST_ACC)}. Os erros ensinam: “número” e

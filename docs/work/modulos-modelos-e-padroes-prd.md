@@ -19,7 +19,7 @@ Quem termina o curso conhece regressão, árvore e redes, mas não os modelos qu
 | G3 Mesmo tamanho | 4 passos, ≤ 12 min, 3 perguntas | 7/7 | `src/course.test.ts` |
 | G4 Python executável | Passos e desafios rodam | 100% | `pnpm check:python` |
 
-**Non-goals**: XGBoost/LightGBM/CatBoost reais (não rodam no Pyodide; usamos `HistGradientBoosting*` do scikit-learn e dizemos que é a mesma ideia); deep learning (CNN, RNN, transformers).
+**Non-goals**: XGBoost/LightGBM/CatBoost como pacotes (são dependências à parte; a revisão viu xgboost e lightgbm no lock do Pyodide, mas ficamos no `HistGradientBoosting*` do scikit-learn e dizemos que é a mesma ideia); deep learning (CNN, RNN, transformers).
 
 ## 4. Users & Personas
 A mesma pessoa das aulas anteriores. Já viu árvore de decisão (aula 07), métricas (08), regressão logística (06), escala de features (05) e a base do app de namoro (04).

@@ -5,7 +5,6 @@ import {
   START_SEEDS,
   bestOf,
   brl,
-  elbowCurve,
   elbowK,
   fitScaler,
   inverse,
@@ -15,6 +14,7 @@ import {
   stateInertia,
   summarize,
   transform,
+  type KResult,
   type KState,
   type Point,
 } from '../data/clusters';
@@ -31,10 +31,20 @@ const N = SHOPPERS.length;
 const SC = fitScaler(SHOP_X);
 const Z = transform(SC, SHOP_X);
 const K_MAX = 6;
-const CURVE = elbowCurve(Z, K_MAX);
-const ELBOW = elbowK(CURVE);
-const BEST = Array.from({ length: K_MAX }, (_, i) => bestOf(Z, i + 1));
-const RAW4 = bestOf(SHOP_X, 4);
+/**
+ * As melhores soluções para k = 1…K_MAX (50 começos cada) e a de k = 4 sem escala. Calculadas na
+ * primeira vez que um passo precisa delas, não na carga do app.
+ */
+let solved: { BEST: KResult[]; CURVE: number[]; ELBOW: number; RAW4: KResult } | null = null;
+function solve() {
+  if (!solved) {
+    const BEST = Array.from({ length: K_MAX }, (_, i) => bestOf(Z, i + 1));
+    /** O mesmo que elbowCurve(Z, K_MAX), sem rodar os K-means de novo. */
+    const CURVE = BEST.map((r) => r.inertia);
+    solved = { BEST, CURVE, ELBOW: elbowK(CURVE), RAW4: bestOf(SHOP_X, 4) };
+  }
+  return solved;
+}
 const AVG_TICKET = SHOP_X.reduce((s, r) => s + (r[1] ?? 0), 0) / N;
 const HIST_COLS = 18;
 const startFrom = (idx: number) => startState(pickCenters(Z, 4, START_SEEDS[idx] ?? 23));
@@ -181,6 +191,7 @@ function Body({ step }: { step: number }) {
   }
 
   if (step === 1) {
+    const { CURVE } = solve();
     const inert = stateInertia(Z, st);
     const centers = toPlot(st.centers);
     const local = st.done && inert > (CURVE[3] ?? 0) + 1e-6;
@@ -267,6 +278,7 @@ function Body({ step }: { step: number }) {
   }
 
   if (step === 2) {
+    const { BEST, CURVE, ELBOW } = solve();
     const r = BEST[k - 1];
     const cs: [number, number] = [0.5, K_MAX + 0.5];
     const cy: [number, number] = [0, 130];
@@ -339,6 +351,7 @@ function Body({ step }: { step: number }) {
     );
   }
 
+  const { BEST, RAW4 } = solve();
   const labels = scaled ? (BEST[3]?.labels ?? []) : RAW4.labels;
   const groups = summarize(SHOP_X, labels, 4);
   const centers = groups.map((g) => g.center);

@@ -127,15 +127,17 @@ scikit-learn e matplotlib instalados.
 server/                     servidor local do tutor (plugin Vite): guard, rotas SSE, provedores
 src/
   data/                     datasets e matemática dos labs (apartamentos, namoro, delivery,
-                            crédito, fraude, mercado, redes neurais) + rng.ts, o sorteio igual ao do Python
+                            crédito, fraude, mercado, redes neurais, floresta, boosting, KNN, SVM,
+                            Naive Bayes, K-means, PCA) + rng.ts, o sorteio igual ao do Python
   tutor/                    painel "Tirar dúvida", contexto do passo, cliente SSE
   figures/                  figura isométrica (kernel hairline vendorizado) e o wrapper React
   labs/Plot.tsx             gráfico 2D, slider e readout no traço hairline
+  labs/Groups.tsx           marcadores de grupo (forma + cor) das aulas K-means e PCA
   lessons/
     course.ts               trilha: módulos e aulas
     types.ts                LessonDef / QuizQuestion
     StepLayout.tsx          layout de um passo (texto + figura | laboratório)
-    l1-… a l12-…            as aulas
+    l1-… a l19-…            as aulas
     py/                     o código Python de cada passo e os desafios (index.ts registra tudo)
   LessonView.tsx            sidebar do curso, stepper "Nesta aula", navegação
   py/                       worker do Pyodide, runtime e editor de código

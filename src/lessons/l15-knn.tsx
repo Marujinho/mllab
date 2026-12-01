@@ -350,8 +350,9 @@ function Body({ step }: { step: number }) {
               modelo diz “sem match” para todo mundo.
             </p>
             <p className="muted">
-              Como a profundidade da árvore na aula 7, k se escolhe olhando o teste: {TEST.length} swipes que o
-              modelo nunca viu. A linha cheia é o treino; a tracejada, o teste.
+              Como a profundidade da árvore na aula 7, k se escolhe em dados que o modelo nunca viu; aqui,{' '}
+              {TEST.length} swipes de teste. Num projeto de verdade, use uma validação (ou validação
+              cruzada) e guarde o teste para o fim. A linha cheia é o treino; a tracejada, o teste.
             </p>
           </>
         }
@@ -508,7 +509,7 @@ export const lesson15: LessonDef = {
         'Porque o KNN ajusta pesos até zerar o erro',
       ],
       answer: 1,
-      why: 'A distância de um ponto até ele mesmo é 0, então ele vota em si. É overfitting: o acerto no teste é bem menor. k se escolhe olhando o teste.',
+      why: 'A distância de um ponto até ele mesmo é 0, então ele vota em si. É overfitting: o acerto no teste é bem menor. k se escolhe em dados que o modelo não viu (validação).',
     },
     {
       q: 'As colunas são km (0,5 a 25) e interesses em comum (0 a 3). Sem padronizar, o que acontece?',

@@ -204,7 +204,7 @@ function Body({ step }: { step: number }) {
     const tree = model.trees[treeK - 1] ?? model.single;
     const hist = [0, 1, 2, 3, 4].map((k) => times.filter((t) => (k === 4 ? t >= 4 : t === k)).length);
     const xd: [number, number] = [-0.6, 4.6];
-    const yd: [number, number] = [0, 60];
+    const yd: [number, number] = [0, Math.max(60, Math.ceil(Math.max(...hist) / 10) * 10)];
     const s = makeScale(xd, yd);
     return (
       <StepLayout

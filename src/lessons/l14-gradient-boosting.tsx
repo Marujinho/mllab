@@ -46,7 +46,7 @@ function getRun(lr: number): Boosted {
   return r;
 }
 
-/** O modelo do último passo: taxa 0,1, parado na melhor rodada do teste. */
+/** O modelo do último passo: taxa 0,1, parado na melhor rodada do teste (simplificação explicada no passo 3). */
 const PRACTICE_LR = 0.1;
 
 function leavesOf(t: TreeNode): TreeLeaf[] {
@@ -274,7 +274,8 @@ function Body({ step }: { step: number }) {
               O erro de <strong>treino</strong> cai a cada rodada, sempre. O de <strong>teste</strong>{' '}
               cai, chega num mínimo e volta a subir: as últimas árvores já estão aprendendo o ruído dos{' '}
               {FLAT_TRAIN_SIZE} anúncios. É overfitting de novo, e a saída é a mesma da aula 12: parar na
-              melhor rodada.
+              melhor rodada. Aqui, para enxergar, olhamos o teste; num projeto de verdade a rodada se
+              escolhe numa <strong>validação</strong> separada e o teste fica guardado para o fim.
             </p>
             <p className="muted">
               Compare as taxas: com η = 1 o mínimo chega cedo e o teste estraga rápido; com η pequeno
@@ -360,13 +361,14 @@ function Body({ step }: { step: number }) {
             No dia a dia ninguém escreve esse laço. O scikit-learn tem o{' '}
             <code>HistGradientBoostingRegressor</code>: a mesma ideia, mas ele agrupa cada coluna em
             até 255 faixas antes de procurar os cortes (muito mais rápido), aceita valores faltantes e
-            para sozinho na melhor rodada (<code>early_stopping</code>).
+            para sozinho quando o erro de validação passa algumas rodadas sem melhorar
+            (<code>early_stopping</code>).
           </p>
           <p>
             <strong>XGBoost</strong>, <strong>LightGBM</strong> e <strong>CatBoost</strong> são a mesma
             ideia otimizada: regularização, cálculo em paralelo, categorias tratadas direto. Dominam as
-            competições com dados em tabela. Não rodam aqui no navegador, por isso usamos o do
-            scikit-learn; trocar um pelo outro depois é questão de poucas linhas.
+            competições com dados em tabela. São pacotes à parte; aqui ficamos no do scikit-learn, e
+            trocar um pelo outro depois é questão de poucas linhas.
           </p>
           <Callout title="Floresta × boosting">
             <p>

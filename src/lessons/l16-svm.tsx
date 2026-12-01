@@ -524,7 +524,7 @@ export const lesson16: LessonDef = {
         'O C não muda a reta, só a velocidade do treino',
       ],
       answer: 2,
-      why: 'C alto cobra caro cada erro, então o SVM sacrifica a margem para acertar a exceção. Um C menor aceita um erro e generaliza melhor. Escolha o C olhando dados de teste.',
+      why: 'C alto cobra caro cada erro, então o SVM sacrifica a margem para acertar a exceção. Um C menor aceita um erro e generaliza melhor. Escolha o C em dados que o modelo não viu (validação).',
     },
   ],
   python: python16,

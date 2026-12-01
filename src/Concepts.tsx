@@ -97,7 +97,7 @@ export const CONCEPTS: Concept[] = [
   { term: 'KNN (k vizinhos mais próximos)', def: 'Modelo que guarda os exemplos do treino e, para um caso novo, deixa os k mais parecidos votarem.', lesson: 'knn', step: 1 },
   { term: 'Distância euclidiana', def: 'A distância “em linha reta” entre dois pontos: soma dos quadrados das diferenças de cada coluna, e a raiz.', formula: 'd = √((x₁ − y₁)² + (x₂ − y₂)²)', lesson: 'knn', step: 0 },
   { term: 'Voto da maioria', def: 'A previsão do KNN: a classe que mais aparece entre os k vizinhos. A fração de votos é a chance.', lesson: 'knn', step: 1 },
-  { term: 'k (número de vizinhos)', def: 'Quantos vizinhos votam. k = 1 decora o treino; k grande demais borra tudo na resposta da maioria. Escolhe-se pelo teste.', lesson: 'knn', step: 2 },
+  { term: 'k (número de vizinhos)', def: 'Quantos vizinhos votam. k = 1 decora o treino; k grande demais borra tudo na resposta da maioria. Escolhe-se em dados que o modelo não viu (validação).', lesson: 'knn', step: 2 },
   { term: 'Aprendizado preguiçoso', def: 'Modelo que não treina nada: só guarda os dados e faz todo o trabalho na hora de prever, como o KNN.', lesson: 'knn', step: 1 },
   { term: 'Sistema de recomendação', def: 'Sugere itens ou perfis parecidos com o que a pessoa já gosta; o KNN é a versão mais simples (“parecidos com você”).', lesson: 'knn', step: 3 },
   { term: 'Maldição da dimensionalidade', def: 'Com dezenas de colunas, todos os pontos ficam longe uns dos outros e “vizinho mais próximo” perde o sentido.', lesson: 'knn', step: 3 },

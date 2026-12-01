@@ -145,9 +145,36 @@ export interface KPoint {
 }
 
 /** Acerto no treino e no teste para cada k. */
+const defaultCurves = new Map<boolean, KPoint[]>();
+
 export function kCurve(ks: number[], scaled = true, train = TRAIN, test = TEST): KPoint[] {
+  // A curva padrão (K_VALUES nos swipes da aula) é pedida pela aula e pelo Python: calcula uma vez.
+  const isDefault = ks === K_VALUES && train === TRAIN && test === TEST;
+  const cached = isDefault ? defaultCurves.get(scaled) : undefined;
+  if (cached) return cached;
+  const curve = computeCurve(ks, scaled, train, test);
+  if (isDefault) defaultCurves.set(scaled, curve);
+  return curve;
+}
+
+function computeCurve(ks: number[], scaled: boolean, train: Sample[], test: Sample[]): KPoint[] {
   const m = fit(train, scaled);
-  return ks.map((k) => ({ k, train: accuracy(m, train, k), test: accuracy(m, test, k) }));
+  // Ordena os vizinhos de cada linha uma vez só (até o maior k) e corta para cada k: mesmo
+  // resultado que predict(m, r, k), sem refazer a ordenação a cada k.
+  const maxK = Math.max(0, ...ks);
+  const ranked = (rows: Sample[]) =>
+    rows.map((r) => ({
+      match: r.match,
+      labels: neighbors(m.X, transform(m.scaler, toVec(r)), maxK).map((nb) => m.y[nb.index] ?? false),
+    }));
+  const acc = (rows: { match: boolean; labels: boolean[] }[], k: number) => {
+    if (rows.length === 0) return NaN;
+    const kk = Math.max(0, Math.floor(k));
+    return rows.filter((r) => vote(r.labels.slice(0, kk)).match === r.match).length / rows.length;
+  };
+  const tr = ranked(train);
+  const te = ranked(test);
+  return ks.map((k) => ({ k, train: acc(tr, k), test: acc(te, k) }));
 }
 
 /** Os valores de k do passo 3: ímpares (nada de empate no voto), de 1 até o treino inteiro. */

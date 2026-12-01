@@ -147,9 +147,11 @@ print(mover_centros([[0, 0], [2, 2], [10, 10]], [0, 0, 1], [[1, 5], [9, 9]]))   
 _r = mover_centros([[0, 0], [2, 2], [10, 10]], [0, 0, 1], [[1, 5], [9, 9]])
 assert _r is not None, "mover_centros ainda devolve None: falta o return."
 assert len(_r) == 2, f"deveriam sair 2 centros, saíram {len(_r)}."
+assert all(len(c) == 2 for c in _r), f"cada centro tem 2 números (pedidos e ticket); deu {_r}."
 assert all(abs(a - b) < 1e-9 for a, b in zip(_r[0], [1, 1])), f"o centro 0 deveria ir para [1, 1] (média de [0, 0] e [2, 2]); deu {_r[0]}."
 assert all(abs(a - b) < 1e-9 for a, b in zip(_r[1], [10, 10])), f"o centro 1 deveria ir para [10, 10]; deu {_r[1]}."
 _v = mover_centros([[1, 2], [3, 4]], [0, 0], [[0, 0], [7, 8]])
+assert len(_v) == 2 and all(len(c) == 2 for c in _v), f"deveriam sair 2 centros de 2 números; deu {_v}."
 assert all(not math.isnan(x) for c in _v for x in c), "grupo vazio virou NaN: quando não há pontos, mantenha o centro."
 assert list(_v[1]) == [7, 8], f"o grupo 1 não tem ninguém: o centro deveria ficar em [7, 8]; deu {_v[1]}."
 assert all(abs(a - b) < 1e-9 for a, b in zip(_v[0], [2, 3])), f"o centro 0 deveria ir para [2, 3]; deu {_v[0]}."

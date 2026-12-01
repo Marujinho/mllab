@@ -189,4 +189,14 @@ describe('escala', () => {
     const i = K_VALUES.indexOf(31);
     expect(kCurve(K_VALUES, true)[i]?.test).toBeGreaterThan((kCurve(K_VALUES, false)[i]?.test ?? 1) + 0.15);
   });
+
+  it('a curva rápida é igual a chamar accuracy para cada k, e a padrão sai do cache', () => {
+    for (const scaled of [true, false]) {
+      const m = fit(TRAIN, scaled);
+      const slow = K_VALUES.map((k) => ({ k, train: accuracy(m, TRAIN, k), test: accuracy(m, TEST, k) }));
+      expect(kCurve([...K_VALUES], scaled)).toEqual(slow);
+      expect(kCurve(K_VALUES, scaled)).toEqual(slow);
+      expect(kCurve(K_VALUES, scaled)).toBe(kCurve(K_VALUES, scaled));
+    }
+  });
 });

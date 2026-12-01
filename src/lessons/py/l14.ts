@@ -117,7 +117,7 @@ rf = RandomForestRegressor(n_estimators=200, random_state=0).fit(X, y)
 print(f"floresta (aula 13): RMSE no teste R$ {rmse(yt, rf.predict(Xt)):.0f}")
 
 # XGBoost, LightGBM e CatBoost fazem a mesma coisa, mais rápido e com mais truques
-# (não rodam aqui no navegador). Fora daqui seria, por exemplo:
+# (são pacotes à parte do scikit-learn). Com o XGBoost seria, por exemplo:
 #   from xgboost import XGBRegressor
 #   XGBRegressor(n_estimators=500, learning_rate=0.1, max_depth=${BOOST_DEPTH}).fit(X, y)
 
