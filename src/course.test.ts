@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { CONCEPTS } from './Concepts';
+import { CATALOG, stepCountOf } from './lessons/catalog';
 import { COURSE, LESSONS, lessonById } from './lessons/course';
 import { PY_LESSONS } from './lessons/py/index';
 
 describe('trilha do curso', () => {
+  it('o catálogo sem React bate com as aulas: mesmos ids, ordem e passos', () => {
+    expect(CATALOG.map((l) => [l.id, l.steps])).toEqual(LESSONS.map((l) => [l.id, l.steps.length]));
+    expect(stepCountOf('base-de-dados')).toBe(4);
+    expect(stepCountOf('nao-existe')).toBeUndefined();
+    expect(stepCountOf('__proto__')).toBeUndefined();
+  });
+
   it('ids de aula únicos e no formato da rota', () => {
     const ids = LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
