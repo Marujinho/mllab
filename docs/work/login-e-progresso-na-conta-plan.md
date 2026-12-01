@@ -319,3 +319,50 @@ No cliente, `src/progress.ts` continua sendo a fonte imediata da tela e o único
 4. `pnpm dev` sem env: site igual a hoje, sem botão de entrar, `/api/config` 404, tutor ok, tela `#privacidade` abre pelo rodapé, console limpo.
 5. `pnpm build && pnpm preview`: mesmo comportamento do passo 4 (FR-13).
 6. Pendente para o `/deploy-work` (fora desta rodada): PRD §18, passos 3–8, com Google, Neon e Vercel reais.
+
+## Implementation
+
+**Branch**: `feature/login-e-progresso-na-conta` · **Base**: `feature/aulas-praticas-e-tutor` (PR #1 aberto) · **Date**: 2026-12-01
+
+| Task | Commit | Check | Lint / Types / Tests |
+|---|---|---|---|
+| T1 | `5f235fb` | ✅ audit limpo; spike de runtime (migrações, `testUtils.login`, cascata, sign-out revoga) | — (sem script de lint) / ✅ / ✅ 388 |
+| T2 | `fdf5499` | ✅ | — / ✅ / ✅ 389 |
+| T3 | `1dd8dcb` | ✅ | — / ✅ / ✅ 397 |
+| T4 | `2170954` | ✅ 9 testes (PGlite) | — / ✅ / ✅ 406 |
+| T5 | `d260e31` | ✅ 6 testes | — / ✅ / ✅ 412 |
+| T6 | `788929f` | ✅ 15 testes (matriz de autorização) | — / ✅ / ✅ 427 |
+| T7 | `83ecabb` | ✅ build; dev sem env: tutor ok, `/api/config` sem login | — / ✅ / ✅ 433 |
+| T8 | `752ed23` | ✅ 23 testes do cliente | — / ✅ / ✅ 448 |
+| T9 | `30b3fe9` | ✅ navegador (deslogado e com env fictício); bundle +3,6 kB gzip | — / ✅ / ✅ 450 |
+| T10 | `b9f2f50` | ✅ comandos citados existem | — / ✅ / ✅ 450 |
+
+### Deviations
+- **T3**: a validação estrita ficou em `server/account/request.ts`, lançando `Refusal`, no molde de `server/tutor/request.ts`, e não em `src/account/protocol.ts` devolvendo um resultado. Entrou `sanitizeProgress` no cliente: dados antigos do navegador não travam a sincronização. `mergeProgress` saiu do T3 e entrou no T8, quando passou a ter uso (unir o que mudou enquanto o POST ia e voltava).
+- **T4**: `getMigrations` fica em `better-auth/db/migration`, não em `better-auth/db`. Apagar a conta é um único `DELETE` (atômico; a cascata é das FKs), não uma transação explícita. O `Pool` do Neon precisou de um adaptador tipado para o `PostgresPool` do Kysely (sobrecargas de `connect`). As opções de migração usam só o banco (`migrationOptions`), porque nenhum plugin adiciona tabela.
+- **T5**: `mapProfileToUser` devolve `image: undefined`, já que o tipo da lib não aceita `null` e o `undefined` sobrescreve a foto no espalhamento (testado pela `getUserInfo` do provedor). Acrescentado `advanced.disableOriginCheck: false`: o Better Auth desliga a checagem de origem em ambiente de teste (`create-context.mjs:212`) e, sem isso, os testes não veriam o comportamento de produção. Por design da lib, a origem só é conferida com cookie presente; o `callbackURL` é sempre validado (os dois casos estão testados).
+- **T7**: sem env, `/api/config` no dev/preview cai no fallback de SPA do Vite (200 HTML), não em 404. O cliente só liga o login com JSON `{ login: true }`, então o efeito é o mesmo (FR-13). Na Vercel sem env, `api/index.ts` responde 404 (testado em `buildAccountApp`). `accountMiddleware` foi exportado para ser testável sem cast.
+- **T8**: o sincronizador separa `kick` (envia; com envio em andamento, reenvia depois) de `flush` (espera o atual ou envia o pendente), com uma marca `dirty` para não mandar sem mudança.
+- **T9**: o estado deslogado carrega uma mensagem (erro do Google, sessão expirada, "Conta apagada."), conforme o fluxo do PRD §6. `VITE_PRIVACY_CONTACT` entrou no `.env.example`.
+
+### Definition of Done
+- [x] Musts verificáveis sem Google/Neon reais atendem ao critério: FR-2 a FR-14 e FR-16, por testes de integração (PGlite + sessões reais do Better Auth) e de cliente. FR-1 (fluxo Google), na parte local: URL do Google com state/PKCE, callback só para o site.
+- [x] Matriz de autorização: cada rota com teste do dono, sem sessão, cookie forjado, outra origem, sem origem, outro usuário e corpo inválido (`server/account/routes.test.ts`)
+- [x] OWASP e LGPD: testes das colunas "How it's tested" passando (A01, A02 headers, A03 audit, A04 secret/TLS, A05, A06, A07 sign-out revoga + PKCE, A08, A09 logs sem PII, A10 503 genérico; LGPD art. 6 III sem foto, art. 16/18 VI cascata)
+- [x] `pnpm typecheck && pnpm test && pnpm build` verdes (450 testes, 32 arquivos)
+- [ ] Deploy de preview com login real pelo Google e sincronização entre dois navegadores — fora desta rodada (a pessoa pediu sem deploy). Fica para o `/deploy-work`
+- [x] Aviso de privacidade escrito e linkado (cabeçalho e rodapé). Publicado só no deploy
+- [ ] Deploy de produção — fora desta rodada
+- [ ] FR-15 (site publicado) — fora desta rodada; preparo feito (`api/index.ts`, `vercel.json`, README)
+- [ ] Estado logado no navegador (nome, Sair, Apagar conta, diálogo): não verificado visualmente sem sessão real. A lógica é coberta por testes de rota e de cliente
+
+### Verification
+1. `pnpm typecheck` ✅ · `pnpm test` ✅ 450 · `pnpm build` ✅
+2. `pnpm audit --prod` → "No known vulnerabilities found". Lockfile só com os pacotes do T1
+3. `grep dangerouslySetInnerHTML src` → 0. `dist/` sem valores de segredo (o nome `BETTER_AUTH_SECRET` aparece só como getter de env dentro do client do Better Auth, sem valor)
+4. `pnpm dev` sem env: sem botão de entrar, tutor ok (`/__mllab/tutor/status` respondendo), `#privacidade` pelo rodapé, console limpo. Com env fictício: "Entrar com Google" e "Privacidade" no cabeçalho
+5. `pnpm build && pnpm preview` sem env: `/api/config` → HTML (sem login)
+6. Pendente para o `/deploy-work`: PRD §18, passos 3–8, com Google, Neon e Vercel reais. Validar também o rewrite `/api/:path*` → `/api` preservando o path
+
+### Inherited failures
+none
