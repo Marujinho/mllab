@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it } from 'vitest';
-import { accountEnabled, buildAccountApp } from './app';
+import { accountEnabled, buildAccountApp, restoreApiPath } from './app';
 import { accountMiddleware } from './plugin';
 
 const ENV = {
@@ -43,5 +43,38 @@ describe('accountMiddleware', () => {
       passed = true;
     });
     expect(passed).toBe(true);
+  });
+});
+
+describe('restoreApiPath', () => {
+  const path = (url: string) => {
+    const u = new URL(restoreApiPath(new Request(url)).url);
+    return u.pathname + u.search;
+  };
+
+  it('devolve o caminho original reescrito pela Vercel, mantendo a query', () => {
+    expect(path('https://m.example/api?route=progress')).toBe('/api/progress');
+    expect(path('https://m.example/api?route=auth/callback/google&code=c&state=s')).toBe(
+      '/api/auth/callback/google?code=c&state=s',
+    );
+    expect(path('https://m.example/api?route=')).toBe('/api/');
+  });
+
+  it('se a plataforma já manda o caminho original, só tira o parâmetro', () => {
+    expect(path('https://m.example/api/progress?route=progress')).toBe('/api/progress');
+    expect(path('https://m.example/api/config')).toBe('/api/config');
+  });
+
+  it('preserva método, headers e corpo', async () => {
+    const r = restoreApiPath(
+      new Request('https://m.example/api?route=progress', {
+        method: 'POST',
+        headers: { cookie: 'a=1', 'content-type': 'application/json' },
+        body: '{"x":1}',
+      }),
+    );
+    expect(r.method).toBe('POST');
+    expect(r.headers.get('cookie')).toBe('a=1');
+    expect(await r.text()).toBe('{"x":1}');
   });
 });

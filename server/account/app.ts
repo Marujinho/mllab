@@ -30,6 +30,21 @@ export function buildAccountApp(
   return createAccountHandler({ auth, db, baseUrl: e.baseUrl });
 }
 
+/**
+ * Na Vercel, vercel.json reescreve /api/<resto> para /api?route=<resto> (o padrão documentado de
+ * catch-all). Aqui o pedido volta a ter o caminho original, sem o parâmetro, antes do roteamento.
+ * Se a plataforma já entregar o caminho original, só tira o parâmetro.
+ */
+export function restoreApiPath(req: Request): Request {
+  const url = new URL(req.url);
+  const route = url.searchParams.get('route');
+  if (route === null) return req;
+  url.searchParams.delete('route');
+  if (url.pathname === '/api' || url.pathname === '/api/')
+    url.pathname = `/api/${route.replace(/^\/+/, '')}`;
+  return new Request(url, req);
+}
+
 /** O login está configurado neste ambiente? */
 export const accountEnabled = (env: Record<string, string | undefined>) =>
   readAccountEnv(env) !== null;
