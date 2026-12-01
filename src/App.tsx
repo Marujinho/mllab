@@ -1,6 +1,10 @@
+import { useEffect } from 'react';
+import { AccountMenu } from './account/AccountMenu';
+import { initAccount } from './account/client';
 import { Concepts } from './Concepts';
 import { LESSONS } from './lessons/course';
 import { LessonView } from './LessonView';
+import { Privacy } from './Privacy';
 import { hrefOf, type Route } from './routes';
 import { ThemeToggle } from './theme/ThemeToggle';
 import { useRoute } from './useRoute';
@@ -50,6 +54,8 @@ function Screen({ route }: { route: Route }) {
       return <LessonView lessonId={route.lessonId} step={route.step} />;
     case 'concepts':
       return <Concepts />;
+    case 'privacy':
+      return <Privacy />;
     default:
       return (
         <section className="home">
@@ -65,6 +71,9 @@ function Screen({ route }: { route: Route }) {
 export function App() {
   const route = useRoute();
   const first = LESSONS[0];
+  useEffect(() => {
+    void initAccount();
+  }, []);
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -81,11 +90,15 @@ export function App() {
             </a>
           ) : null}
         </nav>
+        <AccountMenu />
         <ThemeToggle />
       </header>
       <main>
         <Screen route={route} />
       </main>
+      <footer className="app-footer">
+        <a href={hrefOf({ screen: 'privacy' })}>Privacidade</a>
+      </footer>
     </div>
   );
 }

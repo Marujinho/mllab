@@ -12,7 +12,7 @@ import {
 export type AccountState =
   | { kind: 'off' }
   | { kind: 'loading' }
-  | { kind: 'out'; error?: string }
+  | { kind: 'out'; message?: string }
   | { kind: 'in'; name: string };
 
 let state: AccountState = { kind: 'loading' };
@@ -41,12 +41,12 @@ const authClient = (() => {
     (p ??= import('better-auth/react').then((m) => m.createAuthClient({ basePath: '/api/auth' })));
 })();
 
-function logout() {
+function logout(message?: string) {
   sync?.stop();
   sync = null;
   // Computador compartilhado: a próxima pessoa não vê o progresso desta (FR-9).
   resetProgress();
-  set({ kind: 'out' });
+  set({ kind: 'out', ...(message ? { message } : {}) });
 }
 
 function startAccountSync() {
@@ -56,7 +56,7 @@ function startAccountSync() {
     getLocal: currentProgress,
     replace: replaceProgress,
     onChange: onProgressChange,
-    onUnauthorized: logout,
+    onUnauthorized: () => logout('Sua sessão terminou. Entre de novo para salvar na conta.'),
   });
 }
 
@@ -70,14 +70,14 @@ export async function initAccount(): Promise<void> {
     if (!data)
       return set({
         kind: 'out',
-        ...(error ? { error: 'Não deu para entrar com o Google. Tente de novo.' } : {}),
+        ...(error ? { message: 'Não deu para entrar com o Google. Tente de novo.' } : {}),
       });
     set({ kind: 'in', name: data.user.name });
     startAccountSync();
   } catch {
     set({
       kind: 'out',
-      error: 'O login está fora do ar agora. Seu progresso fica neste navegador.',
+      message: 'O login está fora do ar agora. Seu progresso fica neste navegador.',
     });
   }
 }
@@ -102,7 +102,7 @@ export async function signOut(): Promise<void> {
 /** Apaga a conta e tudo dela (FR-10). false se o servidor não confirmou. */
 export async function deleteAccount(): Promise<boolean> {
   if (!(await deleteAccountRequest())) return false;
-  logout();
+  logout('Conta apagada.');
   return true;
 }
 

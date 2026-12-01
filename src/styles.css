@@ -1,6 +1,6 @@
 .app-shell {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }
 
@@ -1560,4 +1560,71 @@ input[type='range']::-moz-range-thumb {
   from {
     opacity: 0;
   }
+}
+
+/* conta (login com Google) */
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.account-loading {
+  min-width: 140px;
+}
+
+.account-name {
+  color: var(--text-muted);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-message {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.course-error {
+  grid-column: 1 / -1;
+  color: var(--state-critical);
+}
+
+.button.button-danger {
+  color: var(--state-critical);
+  border-color: var(--state-critical);
+}
+
+.completion.danger .completion-body {
+  text-align: left;
+}
+
+.completion.danger .completion-actions {
+  justify-content: flex-end;
+}
+
+.app-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.app-footer a {
+  color: var(--text-muted);
+}
+
+.privacy h3 {
+  font-size: 15px;
+  margin: 24px 0 6px;
+}
+
+.privacy p,
+.privacy li {
+  line-height: 1.6;
 }
