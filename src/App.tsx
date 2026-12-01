@@ -23,9 +23,6 @@ function Home() {
             {started ? `Continuar: ${first.title}` : 'Começar a primeira aula'}
           </a>
         ) : null}
-        <a className="button" href={hrefOf({ screen: 'concepts' })}>
-          Conceitos
-        </a>
       </nav>
       <ol className="home-lessons">
         {LESSONS.map((l, i) => (
@@ -83,9 +80,6 @@ export function App() {
               Aulas
             </a>
           ) : null}
-          <a href={hrefOf({ screen: 'concepts' })} aria-current={route.screen === 'concepts' ? 'page' : undefined}>
-            Conceitos
-          </a>
         </nav>
         <ThemeToggle />
       </header>
