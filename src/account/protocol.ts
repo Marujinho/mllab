@@ -18,6 +18,23 @@ export const ACCOUNT_LIMITS = {
   body: 16 * 1024,
 } as const;
 
+/** União de dois progressos: passos somam, concluída e desafio nunca voltam (a mesma regra do servidor). */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const out: Progress = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[id];
+    const y = b[id];
+    const seen = [...new Set([...(x?.seen ?? []), ...(y?.seen ?? [])])].sort((m, n) => m - n);
+    const challenge = x?.challenge === true || y?.challenge === true;
+    out[id] = {
+      seen,
+      done: x?.done === true || y?.done === true,
+      ...(challenge ? { challenge: true } : {}),
+    };
+  }
+  return out;
+}
+
 /**
  * O progresso local só com o que o servidor aceita: aulas que existem e passos dentro da aula.
  * Um navegador com dados antigos (aula removida, passo a mais) não trava a sincronização.

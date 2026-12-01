@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeProgress } from './protocol';
+import { mergeProgress, sanitizeProgress } from './protocol';
 
 describe('sanitizeProgress', () => {
   it('mantém o que é válido e ordena os passos', () => {
@@ -28,5 +28,28 @@ describe('sanitizeProgress', () => {
 
   it('não herda chaves do protótipo', () => {
     expect(sanitizeProgress(JSON.parse('{"__proto__": {"seen": [0], "done": true}}'))).toEqual({});
+  });
+});
+
+describe('mergeProgress', () => {
+  it('une passos, e concluída e desafio nunca voltam', () => {
+    expect(
+      mergeProgress(
+        { pca: { seen: [2, 0], done: true }, knn: { seen: [1], done: false, challenge: true } },
+        { pca: { seen: [1], done: false }, svm: { seen: [], done: true } },
+      ),
+    ).toEqual({
+      pca: { seen: [0, 1, 2], done: true },
+      knn: { seen: [1], done: false, challenge: true },
+      svm: { seen: [], done: true },
+    });
+  });
+
+  it('é comutativa e idempotente', () => {
+    const a = { pca: { seen: [0], done: true } };
+    const b = { pca: { seen: [3], done: false, challenge: true } };
+    expect(mergeProgress(a, b)).toEqual(mergeProgress(b, a));
+    expect(mergeProgress(a, a)).toEqual(a);
+    expect(mergeProgress({}, {})).toEqual({});
   });
 });

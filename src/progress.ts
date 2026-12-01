@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import type { Progress } from './account/protocol';
 import { browserStorage } from './theme/theme';
 
 const KEY = 'mllab:progress';
-type Progress = Record<string, { seen: number[]; done: boolean; challenge?: boolean }>;
 
 function read(): Progress {
   try {
@@ -49,6 +49,22 @@ export function markChallenge(lessonId: string) {
 
 export function resetProgress() {
   write({});
+}
+
+/** O progresso como está agora (o sincronizador da conta lê daqui). */
+export function currentProgress(): Progress {
+  return cache;
+}
+
+/** Troca o progresso inteiro pelo da conta, já unido ao local (login, FR-4/FR-5). */
+export function replaceProgress(next: Progress) {
+  write(next);
+}
+
+/** Avisa a cada mudança do progresso; devolve a função que para de avisar. */
+export function onProgressChange(fn: () => void): () => void {
+  subs.add(fn);
+  return () => subs.delete(fn);
 }
 
 export function useProgress(): Progress {
