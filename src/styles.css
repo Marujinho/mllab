@@ -1336,8 +1336,8 @@ input[type='range']::-moz-range-thumb {
   bottom: 0;
   width: min(400px, 100vw);
   z-index: 20;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 14px 16px 16px;
   background: var(--bg);
@@ -1357,15 +1357,14 @@ input[type='range']::-moz-range-thumb {
   font-size: 13px;
 }
 
-.tutor-conn {
+.tutor-head-actions {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
 }
 
-.tutor-conn select {
+.tutor-head-actions select {
+  font-size: 12px;
   background: transparent;
   color: var(--text);
   border: 1px solid var(--line-strong);
@@ -1383,7 +1382,41 @@ input[type='range']::-moz-range-thumb {
   margin: 0 0 8px;
 }
 
+.tutor-rule {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  flex: none;
+}
+
+.tutor-toast {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.tutor-toast p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutor-toast {
+    animation: fade-in 200ms ease-out;
+  }
+}
+
 .tutor-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: grid;
   align-content: start;

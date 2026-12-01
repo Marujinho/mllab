@@ -126,6 +126,15 @@ export function TutorPanel(props: Props) {
 
   const ready = conn.kind === 'ready' && (conn.status.subscription || conn.status.api);
 
+  /** Aviso de conexão: aparece quando o tutor conecta e some sozinho, sem ocupar o chat (FR-7). */
+  const [toast, setToast] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    setToast(true);
+    const t = setTimeout(() => setToast(false), 4000);
+    return () => clearTimeout(t);
+  }, [ready]);
+
   const send = async () => {
     const message = draft.trim();
     if (!message || busy || !ready) return;
@@ -201,10 +210,35 @@ export function TutorPanel(props: Props) {
             {props.lessonTitle} · passo {props.step + 1}: {props.stepTitle}
           </p>
         </div>
-        <button type="button" className="button" onClick={onClose}>
-          Fechar
-        </button>
+        <div className="tutor-head-actions">
+          {conn.kind === 'ready' && ready && conn.status.subscription && conn.status.api ? (
+            <select
+              aria-label="Provedor do tutor"
+              value={provider}
+              onChange={(e) => setProvider(e.target.value === 'api' ? 'api' : 'subscription')}
+            >
+              <option value="subscription">{PROVIDER_LABEL.subscription}</option>
+              <option value="api">{PROVIDER_LABEL.api}</option>
+            </select>
+          ) : null}
+          <button type="button" className="button" onClick={onClose}>
+            Fechar
+          </button>
+        </div>
       </header>
+      <hr className="tutor-rule" />
+
+      {toast && conn.kind === 'ready' ? (
+        <div className="tutor-toast" role="status">
+          <p>
+            Conectado por <strong>{PROVIDER_LABEL[provider]}</strong> · <span className="num">{conn.status.model}</span>
+          </p>
+          <p className="muted">
+            Pergunte sobre este passo ou sobre o seu código. Ex.: “por que meu erro deu NaN?”, “o que muda se eu
+            aumentar o limiar?”.
+          </p>
+        </div>
+      ) : null}
 
       {conn.kind === 'loading' ? <p className="muted tutor-note">Procurando o tutor…</p> : null}
       {conn.kind === 'none' ? (
@@ -233,32 +267,8 @@ export function TutorPanel(props: Props) {
           </button>
         </div>
       ) : null}
-      {conn.kind === 'ready' && ready ? (
-        <div className="tutor-conn">
-          {conn.status.subscription && conn.status.api ? (
-            <label>
-              <span className="muted">Conectado por</span>{' '}
-              <select value={provider} onChange={(e) => setProvider(e.target.value === 'api' ? 'api' : 'subscription')}>
-                <option value="subscription">{PROVIDER_LABEL.subscription}</option>
-                <option value="api">{PROVIDER_LABEL.api}</option>
-              </select>
-            </label>
-          ) : (
-            <span className="muted">
-              Conectado por <strong>{PROVIDER_LABEL[provider]}</strong>
-            </span>
-          )}
-          <span className="muted num">{conn.status.model}</span>
-        </div>
-      ) : null}
 
       <div className="tutor-list" ref={listRef} aria-live="polite">
-        {turns.length === 0 && ready ? (
-          <p className="muted tutor-note">
-            Pergunte sobre este passo ou sobre o seu código. Ex.: “por que meu erro deu NaN?”, “o que muda se eu
-            aumentar o limiar?”.
-          </p>
-        ) : null}
         {turns.map((t, i) => (
           <div key={i} className={`tutor-msg from-${t.role}`}>
             {t.role === 'user' ? (
