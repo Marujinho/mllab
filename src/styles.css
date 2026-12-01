@@ -222,13 +222,23 @@
 
 .course-head {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
   font-weight: 600;
   padding: 0 6px;
 }
 
+.course-head .link-button {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.course-layout.course-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .course-head .muted {
+  margin-left: auto;
   font-weight: 400;
   font-size: 12px;
 }
@@ -1313,6 +1323,12 @@ input[type='range']::-moz-range-thumb {
   flex-wrap: wrap;
 }
 
+.lesson-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .tutor {
   position: fixed;
   top: 0;
@@ -1320,8 +1336,8 @@ input[type='range']::-moz-range-thumb {
   bottom: 0;
   width: min(400px, 100vw);
   z-index: 20;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 14px 16px 16px;
   background: var(--bg);
@@ -1341,15 +1357,14 @@ input[type='range']::-moz-range-thumb {
   font-size: 13px;
 }
 
-.tutor-conn {
+.tutor-head-actions {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
 }
 
-.tutor-conn select {
+.tutor-head-actions select {
+  font-size: 12px;
   background: transparent;
   color: var(--text);
   border: 1px solid var(--line-strong);
@@ -1367,7 +1382,51 @@ input[type='range']::-moz-range-thumb {
   margin: 0 0 8px;
 }
 
+.tutor-rule {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  flex: none;
+}
+
+.tutor-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tutor-toast {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  /* Não bloqueia clique nem seleção na conversa embaixo enquanto aparece. */
+  pointer-events: none;
+}
+
+.tutor-toast p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutor-toast {
+    animation: fade-in 200ms ease-out;
+  }
+}
+
 .tutor-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: grid;
   align-content: start;
@@ -1437,5 +1496,68 @@ input[type='range']::-moz-range-thumb {
 @media (min-width: 1100px) {
   .course-layout.tutor-open {
     padding-right: min(400px, 100vw);
+  }
+}
+
+/* modal de aula concluída */
+
+.completion {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.completion::backdrop {
+  /* Navegadores antigos não passam variáveis ao ::backdrop: fica o escurecimento fixo. */
+  background: rgb(0 0 0 / 0.5);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+.completion-body {
+  display: grid;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.completion-body h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.completion-body p {
+  margin: 0;
+}
+
+.completion-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .completion[open] {
+    animation: completion-in 180ms ease-out;
+  }
+  .completion[open]::backdrop {
+    animation: fade-in 180ms ease-out;
+  }
+}
+
+@keyframes completion-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
