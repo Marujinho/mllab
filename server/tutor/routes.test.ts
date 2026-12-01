@@ -45,6 +45,8 @@ describe('parseChatRequest', () => {
     expect(status({ ...valid, context: { ...context, code: undefined } })).toBe(400);
     expect(status({ ...valid, history: [{ role: 'system', text: 'x' }] })).toBe(400);
     expect(status({ ...valid, history: 'x' })).toBe(400);
+    expect(status({ ...valid, history: [{ role: 'tutor', text: '   ' }] })).toBe(400);
+    expect(status({ ...valid, history: [{ role: 'user', text: '' }] })).toBe(400);
   });
 
   it('recusa o que passa dos limites (413)', () => {

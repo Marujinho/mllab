@@ -12,4 +12,6 @@ __pycache__/
 # segredos locais e link da Vercel (login, PRD login-e-progresso-na-conta)
 .env*.local
 .env
+.env.*
+!.env.example
 .vercel
