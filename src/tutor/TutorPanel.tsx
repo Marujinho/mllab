@@ -228,17 +228,6 @@ export function TutorPanel(props: Props) {
       </header>
       <hr className="tutor-rule" />
 
-      {toast && conn.kind === 'ready' ? (
-        <div className="tutor-toast" role="status">
-          <p>
-            Conectado por <strong>{PROVIDER_LABEL[provider]}</strong> · <span className="num">{conn.status.model}</span>
-          </p>
-          <p className="muted">
-            Pergunte sobre este passo ou sobre o seu código. Ex.: “por que meu erro deu NaN?”, “o que muda se eu
-            aumentar o limiar?”.
-          </p>
-        </div>
-      ) : null}
 
       {conn.kind === 'loading' ? <p className="muted tutor-note">Procurando o tutor…</p> : null}
       {conn.kind === 'none' ? (
@@ -268,18 +257,31 @@ export function TutorPanel(props: Props) {
         </div>
       ) : null}
 
-      <div className="tutor-list" ref={listRef} aria-live="polite">
-        {turns.map((t, i) => (
-          <div key={i} className={`tutor-msg from-${t.role}`}>
-            {t.role === 'user' ? (
-              <p className="tutor-text">{t.text}</p>
-            ) : t.text ? (
-              <Answer text={t.text} />
-            ) : (
-              <p className="muted tutor-text">Pensando…</p>
-            )}
+      <div className="tutor-body">
+        {toast && conn.kind === 'ready' ? (
+          <div className="tutor-toast" role="status">
+            <p>
+              Conectado por <strong>{PROVIDER_LABEL[provider]}</strong> · <span className="num">{conn.status.model}</span>
+            </p>
+            <p className="muted">
+              Pergunte sobre este passo ou sobre o seu código. Ex.: “por que meu erro deu NaN?”, “o que muda se eu
+              aumentar o limiar?”.
+            </p>
           </div>
-        ))}
+        ) : null}
+        <div className="tutor-list" ref={listRef} aria-live="polite">
+          {turns.map((t, i) => (
+            <div key={i} className={`tutor-msg from-${t.role}`}>
+              {t.role === 'user' ? (
+                <p className="tutor-text">{t.text}</p>
+              ) : t.text ? (
+                <Answer text={t.text} />
+              ) : (
+                <p className="muted tutor-text">Pensando…</p>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       {error ? (
