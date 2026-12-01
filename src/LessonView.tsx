@@ -18,7 +18,7 @@ function Sidebar({ currentId, onHide }: { currentId: string; onHide: () => void 
       <div className="course-head">
         <span>Curso</span>
         <span className="muted num">{total} aulas</span>
-        <button type="button" className="link-button" onClick={onHide}>
+        <button type="button" className="link-button" aria-label="esconder a trilha do curso" onClick={onHide}>
           esconder
         </button>
       </div>

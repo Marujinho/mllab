@@ -90,6 +90,8 @@ export function TutorPanel(props: Props) {
     inputRef.current?.focus();
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // Com um modal aberto (ex.: aula concluída), o Esc é dele.
+      if (document.querySelector('dialog[open]')) return;
       // Esc no editor de código da aula é do editor; fecha só com o foco no painel ou fora de campos.
       const a = document.activeElement;
       const typing = a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement || a instanceof HTMLSelectElement;
@@ -228,7 +230,6 @@ export function TutorPanel(props: Props) {
       </header>
       <hr className="tutor-rule" />
 
-
       {conn.kind === 'loading' ? <p className="muted tutor-note">Procurando o tutor…</p> : null}
       {conn.kind === 'none' ? (
         <div className="tutor-note">
@@ -258,17 +259,23 @@ export function TutorPanel(props: Props) {
       ) : null}
 
       <div className="tutor-body">
-        {toast && conn.kind === 'ready' ? (
-          <div className="tutor-toast" role="status">
-            <p>
-              Conectado por <strong>{PROVIDER_LABEL[provider]}</strong> · <span className="num">{conn.status.model}</span>
-            </p>
-            <p className="muted">
-              Pergunte sobre este passo ou sobre o seu código. Ex.: “por que meu erro deu NaN?”, “o que muda se eu
-              aumentar o limiar?”.
-            </p>
-          </div>
-        ) : null}
+        {/* A região de status existe sempre; só o conteúdo muda, para o leitor de tela anunciar. */}
+        <div role="status">
+          {toast && conn.kind === 'ready' ? (
+            <div className="tutor-toast">
+              <p>
+                Conectado por <strong>{PROVIDER_LABEL[provider]}</strong> ·{' '}
+                <span className="num">{conn.status.model}</span>
+              </p>
+              {turns.length === 0 ? (
+                <p className="muted">
+                  Pergunte sobre este passo ou sobre o seu código. Ex.: “por que meu erro deu NaN?”, “o que muda se
+                  eu aumentar o limiar?”.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
         <div className="tutor-list" ref={listRef} aria-live="polite">
           {turns.map((t, i) => (
             <div key={i} className={`tutor-msg from-${t.role}`}>

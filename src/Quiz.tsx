@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CompletionDialog } from './CompletionDialog';
 import type { LessonDef } from './lessons/types';
 import { CodeEditor } from './py/CodeEditor';
@@ -11,6 +11,8 @@ export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: strin
   const right = lesson.quiz.filter((q, i) => picks[i] === q.answer).length;
   const allRight = right === lesson.quiz.length;
   const [celebrate, setCelebrate] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const resultFocus = useCallback(() => resultRef.current?.querySelector<HTMLElement>('a') ?? resultRef.current, []);
   useEffect(() => {
     // O modal abre só na conclusão nova: revisitar uma aula concluída não abre de novo.
     if (allRight && markDone(lesson.id)) setCelebrate(true);
@@ -56,7 +58,7 @@ export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: strin
           );
         })}
       </ol>
-      <div className={allRight ? 'quiz-result done' : 'quiz-result'}>
+      <div ref={resultRef} tabIndex={-1} className={allRight ? 'quiz-result done' : 'quiz-result'}>
         <span className="num">
           {right} / {lesson.quiz.length}
         </span>
@@ -75,7 +77,7 @@ export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: strin
       </div>
 
       {celebrate ? (
-        <CompletionDialog lessonTitle={lesson.title} {...(next ? { next } : {})} onClose={() => setCelebrate(false)} />
+        <CompletionDialog lessonTitle={lesson.title} {...(next ? { next } : {})} onClose={() => setCelebrate(false)} fallbackFocus={resultFocus} />
       ) : null}
 
       <section className="challenge" aria-labelledby="challenge-title">
