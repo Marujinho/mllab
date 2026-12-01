@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { completionAction } from './completion';
 
 interface Props {
@@ -14,16 +14,18 @@ interface Props {
 export function CompletionDialog({ lessonTitle, next, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const action = completionAction(next);
+  // Quem tinha o foco antes de abrir, lido uma vez: o foco volta para ele ao fechar.
+  const [before] = useState(() => document.activeElement);
 
   useEffect(() => {
     const dialog = ref.current;
-    const before = document.activeElement;
     if (dialog && !dialog.open) dialog.showModal();
+    // Sem close() aqui: ele dispara o evento 'close' depois, que chamaria onClose (e no StrictMode
+    // fecharia o modal recém-aberto). Sair do DOM já tira o dialog da camada do topo.
     return () => {
-      if (dialog?.open) dialog.close();
       if (before instanceof HTMLElement) before.focus();
     };
-  }, []);
+  }, [before]);
 
   return (
     <dialog
