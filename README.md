@@ -97,6 +97,35 @@ Na versão estática (sem servidor), o painel oferece **Copiar pergunta com cont
 qualquer chat. As rotas `/__mllab/tutor/*` só aceitam a própria página do app pelo loopback
 (Host e Origin conferidos), para outra aba do navegador não usar seu login.
 
+## Conta e progresso na nuvem
+
+Sem configuração, o progresso fica só no navegador (como sempre) e o botão de entrar não aparece.
+Com as variáveis abaixo, aparece **Entrar com Google**, e o progresso (passos vistos, aulas
+concluídas, desafios) passa a ser salvo na conta e unido ao do navegador. Publicado na Vercel, a
+API roda em `api/index.ts`. No `pnpm dev`/`preview`, o mesmo handler é servido pelo Vite.
+
+1. **Banco**: crie um Postgres pelo Marketplace da Vercel (Neon). A integração cria `DATABASE_URL`
+   (precisa de `sslmode=require`).
+2. **Google**: no Google Cloud, crie um OAuth client do tipo "Web application" com o redirect
+   `<BETTER_AUTH_URL>/api/auth/callback/google`, um para produção e outro para
+   `http://127.0.0.1:5174` se quiser login no dev.
+3. **Variáveis**: copie `.env.example` para `.env.local` (dev) e cadastre as mesmas na Vercel
+   (Production e Preview): `DATABASE_URL`, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`),
+   `BETTER_AUTH_URL` (a origem do site), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e, opcional,
+   `VITE_PRIVACY_CONTACT` (o contato que aparece no aviso de privacidade).
+4. **Tabelas**: `pnpm db:migrate` (lê `.env.local`). Rode antes do primeiro deploy e depois de
+   atualizar o `better-auth`.
+
+O tutor continua só local: publicado, o painel mostra o aviso de servidor local.
+
+**Privacidade (LGPD).** O aviso fica em `#privacidade`. A conta guarda nome, e-mail, id Google,
+sessões e progresso, sem foto. **Apagar conta** remove tudo na hora. Num incidente de segurança
+com dados pessoais:
+1. Avalie o que vazou e de quem (tabelas `user`, `session`, `account`, `lesson_progress`).
+2. Troque `BETTER_AUTH_SECRET`, o que derruba todas as sessões.
+3. Avise a ANPD e as pessoas afetadas em prazo razoável (art. 48), registrando o que aconteceu e o
+   que foi feito.
+
 ## Python no navegador
 
 O Python roda com [Pyodide](https://pyodide.org) (CPython compilado para WebAssembly) dentro de um
@@ -114,7 +143,7 @@ imagem abaixo da saída, já no tema da página.
 
 ```bash
 pnpm typecheck
-pnpm test                 # Vitest: dados e matemática dos labs, trilha, glossário, tutor
+pnpm test                 # Vitest: dados e matemática dos labs, trilha, glossário, tutor, conta (Postgres em memória)
 pnpm check:python         # roda o Python de todas as aulas e as soluções dos desafios
 ```
 
@@ -125,11 +154,15 @@ scikit-learn e matplotlib instalados.
 
 ```
 server/                     servidor local do tutor (plugin Vite): guard, rotas SSE, provedores
+  account/                  API da conta: Better Auth, rotas de progresso, plugin do Vite
+  db/                       schema, migração e conexão com o Postgres (Neon)
+api/index.ts                a Vercel Function de /api/* (vercel.json reescreve para ela)
 src/
   data/                     datasets e matemática dos labs (apartamentos, namoro, delivery,
                             crédito, fraude, mercado, redes neurais, floresta, boosting, KNN, SVM,
                             Naive Bayes, K-means, PCA) + rng.ts, o sorteio igual ao do Python
   tutor/                    painel "Tirar dúvida", contexto do passo, cliente SSE
+  account/                  login, sincronização do progresso, menu da conta
   figures/                  figura isométrica (kernel hairline vendorizado) e o wrapper React
   labs/Plot.tsx             gráfico 2D, slider e readout no traço hairline
   labs/Groups.tsx           marcadores de grupo (forma + cor) das aulas K-means e PCA
