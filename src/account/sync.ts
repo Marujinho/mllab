@@ -16,7 +16,8 @@ export interface SyncDeps {
 export interface Sync {
   /** Envia já (sem esperar o debounce). Resolve depois da resposta, com ou sem sucesso. */
   flush: () => Promise<void>;
-  stop: () => void;
+  /** Para de sincronizar; resolve quando o envio em andamento (se houver) terminar. */
+  stop: () => Promise<void>;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -54,7 +55,7 @@ export function startSync(deps: SyncDeps): Sync {
     }
     if (stopped) return;
     if (r.status === 401) {
-      stop();
+      void stop();
       deps.onUnauthorized?.();
       return;
     }
@@ -108,10 +109,11 @@ export function startSync(deps: SyncDeps): Sync {
     timer = setTimeout(() => void kick(), wait);
   });
 
-  function stop() {
+  function stop(): Promise<void> {
     stopped = true;
     if (timer) clearTimeout(timer);
     unsubscribe();
+    return inFlight ?? Promise.resolve();
   }
 
   void kick();
@@ -128,8 +130,10 @@ export async function resetAccountProgress(fetchFn: typeof fetch = fetch): Promi
   }
 }
 
-/** Apaga a conta (FR-10). true só se o servidor confirmou. */
-export async function deleteAccountRequest(fetchFn: typeof fetch = fetch): Promise<boolean> {
+/** Apaga a conta (FR-10). 'stale': o servidor pede login recente antes de apagar. */
+export async function deleteAccountRequest(
+  fetchFn: typeof fetch = fetch,
+): Promise<'ok' | 'stale' | 'error'> {
   try {
     const r = await fetchFn('/api/account', {
       method: 'DELETE',
@@ -137,9 +141,10 @@ export async function deleteAccountRequest(fetchFn: typeof fetch = fetch): Promi
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ confirm: true }),
     });
-    return r.status === 204;
+    if (r.status === 204) return 'ok';
+    return r.status === 403 ? 'stale' : 'error';
   } catch {
-    return false;
+    return 'error';
   }
 }
 

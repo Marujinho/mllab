@@ -8,6 +8,7 @@ export function AccountMenu() {
   const account = useAccount();
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
 
   if (account.kind === 'off') return null;
   if (account.kind === 'loading')
@@ -44,7 +45,19 @@ export function AccountMenu() {
       <span className="account-name" title="Conectado">
         {account.name}
       </span>
-      <button type="button" className="button" onClick={() => void signOut()}>
+      {signOutFailed ? (
+        <span className="account-message" role="alert">
+          Não deu para sair agora. Tente de novo.
+        </span>
+      ) : null}
+      <button
+        type="button"
+        className="button"
+        onClick={() => {
+          setSignOutFailed(false);
+          void signOut().then((ok) => setSignOutFailed(!ok));
+        }}
+      >
         Sair
       </button>
       <button type="button" className="link-button" onClick={() => setDeleting(true)}>

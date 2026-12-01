@@ -26,10 +26,14 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const confirm = async () => {
     setBusy(true);
     setError(null);
-    const ok = await deleteAccount();
-    if (ok) return onClose();
+    const result = await deleteAccount();
+    if (result === 'ok') return onClose();
     setBusy(false);
-    setError('Não deu para apagar agora. Nada foi apagado; tente de novo.');
+    setError(
+      result === 'stale'
+        ? 'Por segurança, saia e entre de novo para apagar a conta. Nada foi apagado.'
+        : 'Não deu para apagar agora. Nada foi apagado; tente de novo.',
+    );
   };
 
   return (

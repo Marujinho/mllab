@@ -17,6 +17,14 @@ function read(): Progress {
 let cache = read();
 const subs = new Set<() => void>();
 
+// Outra aba mudou o progresso (login, sair, zerar): esta acompanha, para não reenviar dados velhos.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY && e.key !== null) return;
+    cache = read();
+    subs.forEach((f) => f());
+  });
+
 function write(next: Progress) {
   cache = next;
   try {

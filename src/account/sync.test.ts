@@ -169,6 +169,22 @@ describe('startSync', () => {
     expect(server.calls).toHaveLength(1);
   });
 
+  it('stop espera o envio em andamento e não aplica a resposta dele (zerar logado)', async () => {
+    let release: (r: Response) => void = () => undefined;
+    const slow = (() => new Promise<Response>((r) => (release = r))) as unknown as typeof fetch;
+    const local = fakeLocal({ pca: { seen: [0], done: true } });
+    const s = startSync({ fetch: slow, ...local });
+    let stopped = false;
+    const p = s.stop().then(() => (stopped = true));
+    await Promise.resolve();
+    expect(stopped).toBe(false);
+    local.change({});
+    release(Response.json({ pca: { seen: [0, 1], done: true } }));
+    await p;
+    expect(stopped).toBe(true);
+    expect(local.getLocal()).toEqual({});
+  });
+
   it('depois de stop, nada mais é enviado', async () => {
     const server = fakeServer();
     const local = fakeLocal({});
@@ -209,9 +225,12 @@ describe('resetAccountProgress e deleteAccountRequest', () => {
     expect(await resetAccountProgress(ok)).toBe(true);
     expect(await resetAccountProgress(fail)).toBe(false);
     expect(await resetAccountProgress(offline)).toBe(false);
-    expect(await deleteAccountRequest(ok)).toBe(true);
-    expect(await deleteAccountRequest(fail)).toBe(false);
-    expect(await deleteAccountRequest(offline)).toBe(false);
+    const stale = (() =>
+      Promise.resolve(new Response('{}', { status: 403 }))) as unknown as typeof fetch;
+    expect(await deleteAccountRequest(ok)).toBe('ok');
+    expect(await deleteAccountRequest(stale)).toBe('stale');
+    expect(await deleteAccountRequest(fail)).toBe('error');
+    expect(await deleteAccountRequest(offline)).toBe('error');
   });
 
   it('apagar a conta manda { confirm: true }', async () => {

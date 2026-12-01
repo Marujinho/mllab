@@ -15,12 +15,15 @@ export function Privacy() {
       <h3>O que guardamos</h3>
       <ul>
         <li>Seu nome e e-mail, e o identificador da sua conta Google.</li>
-        <li>A sessão de login (um cookie e o registro dela no servidor, com data de validade).</li>
+        <li>
+          A sessão de login: um cookie e o registro dela no servidor, com data de validade. Sem IP e sem
+          dados do navegador.
+        </li>
         <li>Seu progresso: os passos vistos, as aulas concluídas e os desafios resolvidos.</li>
       </ul>
       <p>
-        Não guardamos sua foto, sua senha (o login é feito pelo Google) nem o código que você digita
-        nas aulas.
+        Não guardamos sua foto, sua senha (o login é feito pelo Google), os tokens de acesso do Google
+        nem o código que você digita nas aulas.
       </p>
 
       <h3>Para quê</h3>

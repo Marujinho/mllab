@@ -41,32 +41,53 @@ const authClient = (() => {
     (p ??= import('better-auth/react').then((m) => m.createAuthClient({ basePath: '/api/auth' })));
 })();
 
-function logout(message?: string) {
-  sync?.stop();
+/** Encerra o modo logado. `clearLocal`: limpa o progresso deste navegador (sair, apagar conta). */
+function logout(message?: string, clearLocal = true) {
+  void sync?.stop();
   sync = null;
   // Computador compartilhado: a próxima pessoa não vê o progresso desta (FR-9).
-  resetProgress();
+  if (clearLocal) resetProgress();
   set({ kind: 'out', ...(message ? { message } : {}) });
 }
 
 function startAccountSync() {
-  sync?.stop();
+  void sync?.stop();
   sync = startSync({
     fetch: (input, init) => fetch(input, init),
     getLocal: currentProgress,
     replace: replaceProgress,
     onChange: onProgressChange,
-    onUnauthorized: () => logout('Sua sessão terminou. Entre de novo para salvar na conta.'),
+    // Sessão expirou ou foi revogada: volta a deslogado sem perder o progresso local (A10).
+    onUnauthorized: () => logout('Sua sessão terminou. Entre de novo para salvar na conta.', false),
   });
 }
 
-/** Na carga da página: descobre se há login e se há sessão; logado, junta e sincroniza. */
-export async function initAccount(): Promise<void> {
+/** Tira ?error= da barra de endereço depois de ler (não reaparece ao recarregar). */
+function takeLoginError(): string | null {
+  const url = new URL(window.location.href);
+  const error = url.searchParams.get('error');
+  if (error === null) return null;
+  url.searchParams.delete('error');
+  url.searchParams.delete('error_description');
+  window.history.replaceState(window.history.state, '', url);
+  return error;
+}
+
+let started: Promise<void> | null = null;
+
+/** Na carga da página (uma vez): descobre se há login e se há sessão; logado, junta e sincroniza. */
+export function initAccount(): Promise<void> {
+  return (started ??= loadAccount());
+}
+
+async function loadAccount(): Promise<void> {
   if (!(await fetchAccountConfig())) return set({ kind: 'off' });
-  const error = new URLSearchParams(window.location.search).get('error');
+  const error = takeLoginError();
+  const down = 'O login está fora do ar agora. Seu progresso fica neste navegador.';
   try {
     const client = await authClient();
-    const { data } = await client.getSession();
+    const { data, error: failed } = await client.getSession();
+    if (failed && failed.status !== 401) return set({ kind: 'out', message: down });
     if (!data)
       return set({
         kind: 'out',
@@ -75,35 +96,39 @@ export async function initAccount(): Promise<void> {
     set({ kind: 'in', name: data.user.name });
     startAccountSync();
   } catch {
-    set({
-      kind: 'out',
-      message: 'O login está fora do ar agora. Seu progresso fica neste navegador.',
-    });
+    set({ kind: 'out', message: down });
   }
 }
 
-/** Vai para o Google e volta para a mesma tela (FR-1). */
+/** Vai para o Google e volta para a mesma tela, com a aula no hash (FR-1). */
 export async function signIn(): Promise<void> {
-  const here = window.location.href.split('?')[0] ?? window.location.href;
+  const url = new URL(window.location.href);
+  url.searchParams.delete('error');
+  url.searchParams.delete('error_description');
+  const here = url.toString();
   const client = await authClient();
   await client.signIn.social({ provider: 'google', callbackURL: here, errorCallbackURL: here });
 }
 
 /** Sai: revoga a sessão no servidor e limpa o progresso deste navegador (FR-9). */
-export async function signOut(): Promise<void> {
+export async function signOut(): Promise<boolean> {
   const client = await authClient();
   try {
-    await client.signOut();
-  } finally {
-    logout();
+    const { error } = await client.signOut();
+    // Sem confirmação do servidor a sessão continua valendo: não finge que saiu.
+    if (error) return false;
+  } catch {
+    return false;
   }
+  logout();
+  return true;
 }
 
-/** Apaga a conta e tudo dela (FR-10). false se o servidor não confirmou. */
-export async function deleteAccount(): Promise<boolean> {
-  if (!(await deleteAccountRequest())) return false;
-  logout('Conta apagada.');
-  return true;
+/** Apaga a conta e tudo dela (FR-10). */
+export async function deleteAccount(): Promise<'ok' | 'stale' | 'error'> {
+  const result = await deleteAccountRequest();
+  if (result === 'ok') logout('Conta apagada.');
+  return result;
 }
 
 /** O "zerar" da trilha: logado, zera a conta também (FR-8). false se a conta não zerou. */
@@ -112,7 +137,11 @@ export async function resetAll(): Promise<boolean> {
     resetProgress();
     return true;
   }
-  if (!(await resetAccountProgress())) return false;
-  resetProgress();
-  return true;
+  // Para o sync e espera o envio em andamento: senão ele chega depois e desfaz o zerar.
+  await sync?.stop();
+  sync = null;
+  const ok = await resetAccountProgress();
+  if (ok) resetProgress();
+  startAccountSync();
+  return ok;
 }

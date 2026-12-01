@@ -109,17 +109,22 @@ API roda em `api/index.ts`. No `pnpm dev`/`preview`, o mesmo handler é servido 
 2. **Google**: no Google Cloud, crie um OAuth client do tipo "Web application" com o redirect
    `<BETTER_AUTH_URL>/api/auth/callback/google`, um para produção e outro para
    `http://127.0.0.1:5174` se quiser login no dev.
-3. **Variáveis**: copie `.env.example` para `.env.local` (dev) e cadastre as mesmas na Vercel
-   (Production e Preview): `DATABASE_URL`, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`),
+3. **Variáveis**: copie `.env.example` para `.env.local` (dev) e cadastre na Vercel. **Production**
+   e **Preview** têm valores próprios: no Preview, use um banco separado (a integração do Neon
+   cria um branch por preview) e `BETTER_AUTH_URL` com a URL fixa do preview (alias da branch),
+   cadastrada também como redirect no Google. Nunca aponte um preview para o banco de produção.
+   Variáveis: `DATABASE_URL`, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`),
    `BETTER_AUTH_URL` (a origem do site), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e, opcional,
    `VITE_PRIVACY_CONTACT` (o contato que aparece no aviso de privacidade).
 4. **Tabelas**: `pnpm db:migrate` (lê `.env.local`). Rode antes do primeiro deploy e depois de
    atualizar o `better-auth`.
 
-O tutor continua só local: publicado, o painel mostra o aviso de servidor local.
+O tutor continua só local: publicado, o painel mostra o aviso de servidor local. A origem aceita é
+só a de `BETTER_AUTH_URL`: para login no `pnpm preview` (porta 4174), use
+`BETTER_AUTH_URL=http://127.0.0.1:4174`, e abra sempre por `127.0.0.1` (não `localhost`).
 
 **Privacidade (LGPD).** O aviso fica em `#privacidade`. A conta guarda nome, e-mail, id Google,
-sessões e progresso, sem foto. **Apagar conta** remove tudo na hora. Num incidente de segurança
+sessões (sem IP nem navegador) e progresso, sem foto e sem os tokens do Google. **Apagar conta** remove tudo na hora. Num incidente de segurança
 com dados pessoais:
 1. Avalie o que vazou e de quem (tabelas `user`, `session`, `account`, `lesson_progress`).
 2. Troque `BETTER_AUTH_SECRET`, o que derruba todas as sessões.
