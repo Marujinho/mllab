@@ -1,6 +1,6 @@
 import { Pool } from '@neondatabase/serverless';
 import { Kysely, PostgresDialect, type PostgresPool } from 'kysely';
-import type { Database } from './schema';
+import type { Database } from './schema.js';
 
 /** Conexão com o Postgres do Neon. Sem TLS exigido na URL, não conecta (A04). */
 export function connectNeon(url: string): Kysely<Database> {

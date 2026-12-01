@@ -2,7 +2,7 @@
  * O contrato entre a página e a API da conta (PRD login §11 Data & contracts).
  * Só tipos, limites e a limpeza do progresso local: o servidor e o navegador importam daqui.
  */
-import { stepCountOf } from '../lessons/catalog';
+import { stepCountOf } from '../lessons/catalog.js';
 
 export interface LessonProgress {
   seen: number[];

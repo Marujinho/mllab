@@ -1,9 +1,9 @@
 import type { Kysely } from 'kysely';
-import { connectNeon } from '../db/connect';
-import type { Database } from '../db/schema';
-import { authOptions, createAuth } from './auth';
-import { readAccountEnv } from './env';
-import { createAccountHandler } from './routes';
+import { connectNeon } from '../db/connect.js';
+import type { Database } from '../db/schema.js';
+import { authOptions, createAuth } from './auth.js';
+import { readAccountEnv } from './env.js';
+import { createAccountHandler } from './routes.js';
 
 export type FetchHandler = (req: Request) => Promise<Response>;
 

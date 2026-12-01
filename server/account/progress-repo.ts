@@ -1,6 +1,6 @@
 import { sql, type Kysely } from 'kysely';
-import type { Progress } from '../../src/account/protocol';
-import type { Database } from '../db/schema';
+import type { Progress } from '../../src/account/protocol.js';
+import type { Database } from '../db/schema.js';
 
 /**
  * Todo SQL do progresso da conta. Toda consulta filtra pelo userId da sessão (A01): ninguém

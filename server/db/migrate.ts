@@ -1,7 +1,7 @@
 import type { BetterAuthOptions } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { sql, type Kysely } from 'kysely';
-import type { Database } from './schema';
+import type { Database } from './schema.js';
 
 /** Opções do Better Auth que bastam para as migrações: as tabelas dependem só do banco. */
 export const migrationOptions = (db: Kysely<Database>): BetterAuthOptions => ({

@@ -1,11 +1,11 @@
 import type { Kysely } from 'kysely';
-import { ACCOUNT_LIMITS } from '../../src/account/protocol';
-import type { Database } from '../db/schema';
-import { clean, NO_STORE, Refusal } from '../guard';
+import { ACCOUNT_LIMITS } from '../../src/account/protocol.js';
+import type { Database } from '../db/schema.js';
+import { clean, NO_STORE, Refusal } from '../guard.js';
 import { APIError } from 'better-auth/api';
-import { FRESH_SESSION_MS, type AccountAuth } from './auth';
-import { clearProgress, deleteUser, getProgress, mergeProgress } from './progress-repo';
-import { parseDeleteAccount, parseProgress } from './request';
+import { FRESH_SESSION_MS, type AccountAuth } from './auth.js';
+import { clearProgress, deleteUser, getProgress, mergeProgress } from './progress-repo.js';
+import { parseDeleteAccount, parseProgress } from './request.js';
 
 export interface AccountOptions {
   auth: AccountAuth;

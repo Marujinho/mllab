@@ -1,6 +1,6 @@
-import { stepCountOf } from '../../src/lessons/catalog';
-import type { Progress } from '../../src/account/protocol';
-import { Refusal } from '../guard';
+import { stepCountOf } from '../../src/lessons/catalog.js';
+import type { Progress } from '../../src/account/protocol.js';
+import { Refusal } from '../guard.js';
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

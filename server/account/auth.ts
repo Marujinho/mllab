@@ -1,7 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { sql, type Kysely } from 'kysely';
-import type { Database } from '../db/schema';
-import type { AccountEnv } from './env';
+import type { Database } from '../db/schema.js';
+import type { AccountEnv } from './env.js';
 
 const DAY = 60 * 60 * 24;
 
