@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CompletionDialog } from './CompletionDialog';
 import type { LessonDef } from './lessons/types';
 import { CodeEditor } from './py/CodeEditor';
 import { markChallenge, markDone, useProgress } from './progress';
@@ -9,8 +10,10 @@ export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: strin
   const challengeDone = progress[lesson.id]?.challenge ?? false;
   const right = lesson.quiz.filter((q, i) => picks[i] === q.answer).length;
   const allRight = right === lesson.quiz.length;
+  const [celebrate, setCelebrate] = useState(false);
   useEffect(() => {
-    if (allRight) markDone(lesson.id);
+    // O modal abre só na conclusão nova: revisitar uma aula concluída não abre de novo.
+    if (allRight && markDone(lesson.id)) setCelebrate(true);
   }, [allRight, lesson.id]);
 
   return (
@@ -70,6 +73,10 @@ export function Quiz({ lesson, next }: { lesson: LessonDef; next?: { href: strin
           </>
         ) : null}
       </div>
+
+      {celebrate ? (
+        <CompletionDialog lessonTitle={lesson.title} {...(next ? { next } : {})} onClose={() => setCelebrate(false)} />
+      ) : null}
 
       <section className="challenge" aria-labelledby="challenge-title">
         <h4 id="challenge-title">

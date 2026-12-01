@@ -1455,3 +1455,64 @@ input[type='range']::-moz-range-thumb {
     padding-right: min(400px, 100vw);
   }
 }
+
+/* modal de aula concluída */
+
+.completion {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.completion::backdrop {
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+.completion-body {
+  display: grid;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.completion-body h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.completion-body p {
+  margin: 0;
+}
+
+.completion-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .completion[open] {
+    animation: completion-in 180ms ease-out;
+  }
+  .completion[open]::backdrop {
+    animation: fade-in 180ms ease-out;
+  }
+}
+
+@keyframes completion-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
