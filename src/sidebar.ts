@@ -6,7 +6,9 @@ export type SidebarState = 'open' | 'closed';
 const KEY = 'mllab:sidebar';
 
 /** Só um 'closed' salvo esconde a trilha; qualquer outra coisa (ou storage indisponível) deixa aberta. */
-export function readSidebar(storage: Pick<Storage, 'getItem'> | null = browserStorage()): SidebarState {
+export function readSidebar(
+  storage: Pick<Storage, 'getItem'> | null = browserStorage(),
+): SidebarState {
   try {
     return storage?.getItem(KEY) === 'closed' ? 'closed' : 'open';
   } catch {
