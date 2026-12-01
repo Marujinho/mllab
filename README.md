@@ -17,7 +17,7 @@ pnpm dev          # http://127.0.0.1:5174
 
 ## Aulas
 
-Doze aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
+Dezenove aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
 
 **01. Fundamentos**
 1. **O que é machine learning**: regras vs. exemplos, features e rótulo, treino e teste, tipos de problema.
@@ -50,6 +50,24 @@ Doze aulas de 4 passos + uma checagem cada, sempre com exemplo da vida real:
 12. **Treinando uma rede**: cancelamento de assinatura de streaming treinado no navegador
     (épocas, mini-lotes, neurônios, taxa), treino vs. validação e parada antecipada; dígitos
     escritos à mão com `MLPClassifier`.
+
+**06. Modelos que mais se usam**
+13. **Random Forest**: quem vai cancelar o plano da academia; bootstrap, sorteio de features,
+    votação de 60 árvores contra uma só e importância das features.
+14. **Gradient Boosting**: preço de aluguel; começar pela média, árvores rasas nos resíduos, taxa
+    de aprendizado e rodadas demais; `HistGradientBoostingRegressor` (a ideia do XGBoost/LightGBM).
+15. **KNN**: perfis parecidos no app de namoro; distância, os k vizinhos votam, quanto vale k e por
+    que sem escala o km manda em tudo.
+16. **SVM**: avaliações no app de entrega; a reta de maior margem, vetores de suporte, o C e o
+    kernel RBF para fronteira curva.
+17. **Naive Bayes**: golpe no WhatsApp; contar palavras, regra de Bayes, a suposição "ingênua",
+    Laplace e logs; `CountVectorizer` + `MultinomialNB`.
+
+**07. Encontrando padrões** (sem rótulo)
+18. **K-means**: segmentar clientes de uma loja online; atribuir e mover centros, inércia, método
+    do cotovelo e uma campanha por grupo.
+19. **PCA**: músicas de um app de streaming com 8 características resumidas em 2; variância
+    explicada, escala antes e K-means sobre a projeção.
 
 Cada passo tem uma aba **Python** com o mesmo conceito em NumPy, pandas e scikit-learn, e cada
 checagem tem um **desafio em Python** com teste automático. O código é editável e roda no próprio

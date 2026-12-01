@@ -10,6 +10,13 @@ import { lesson9 } from './l9-prevendo-mercado';
 import { lesson10 } from './l10-neuronio';
 import { lesson11 } from './l11-backpropagation';
 import { lesson12 } from './l12-treinando-rede';
+import { lesson13 } from './l13-random-forest';
+import { lesson14 } from './l14-gradient-boosting';
+import { lesson15 } from './l15-knn';
+import { lesson16 } from './l16-svm';
+import { lesson17 } from './l17-naive-bayes';
+import { lesson18 } from './l18-k-means';
+import { lesson19 } from './l19-pca';
 import type { LessonDef, ModuleDef } from './types';
 
 export const COURSE: ModuleDef[] = [
@@ -18,6 +25,8 @@ export const COURSE: ModuleDef[] = [
   { id: 'classificacao', title: 'Classificação', lessons: [lesson6, lesson7, lesson8] },
   { id: 'mercado', title: 'Mercado financeiro', lessons: [lesson9] },
   { id: 'redes-neurais', title: 'Redes neurais', lessons: [lesson10, lesson11, lesson12] },
+  { id: 'modelos-populares', title: 'Modelos que mais se usam', lessons: [lesson13, lesson14, lesson15, lesson16, lesson17] },
+  { id: 'padroes', title: 'Encontrando padrões', lessons: [lesson18, lesson19] },
 ];
 
 export const LESSONS: LessonDef[] = COURSE.flatMap((m) => m.lessons);
