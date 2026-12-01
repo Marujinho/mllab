@@ -9,7 +9,8 @@
     "preview": "vite preview --configLoader runner",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
-    "check:python": "vitest run --config vitest.python.config.ts"
+    "check:python": "vitest run --config vitest.python.config.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
