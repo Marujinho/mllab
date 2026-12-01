@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { COURSE, LESSONS, lessonById, moduleOf } from './lessons/course';
 import { markSeen, resetProgress, useProgress } from './progress';
+import { readSidebar, storeSidebar } from './sidebar';
 import { StepCode } from './lessons/StepLayout';
 import { Quiz } from './Quiz';
 import { hrefOf } from './routes';
@@ -8,15 +9,18 @@ import { TutorPanel } from './tutor/TutorPanel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function Sidebar({ currentId }: { currentId: string }) {
+function Sidebar({ currentId, onHide }: { currentId: string; onHide: () => void }) {
   const progress = useProgress();
   const total = LESSONS.length;
   const done = LESSONS.filter((l) => progress[l.id]?.done).length;
   return (
-    <nav className="course" aria-label="Trilha do curso">
+    <nav id="course" className="course" aria-label="Trilha do curso">
       <div className="course-head">
         <span>Curso</span>
         <span className="muted num">{total} aulas</span>
+        <button type="button" className="link-button" onClick={onHide}>
+          esconder
+        </button>
       </div>
       <ol className="modules">
         {COURSE.map((m, mi) => {
@@ -87,6 +91,15 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
     setTutorOpen(false);
     requestAnimationFrame(() => document.getElementById('tutor-launcher')?.focus());
   }, []);
+  const [courseOpen, setCourseOpen] = useState(() => readSidebar() === 'open');
+  const setCourse = (open: boolean) => {
+    storeSidebar(open ? 'open' : 'closed');
+    setCourseOpen(open);
+  };
+  const hideCourse = () => {
+    setCourse(false);
+    requestAnimationFrame(() => document.getElementById('course-launcher')?.focus());
+  };
 
   useEffect(() => {
     if (lesson) markSeen(lesson.id, step);
@@ -115,8 +128,8 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
   const { Body } = lesson;
 
   return (
-    <div className={tutorOpen ? 'course-layout tutor-open' : 'course-layout'}>
-      <Sidebar currentId={lesson.id} />
+    <div className={`course-layout${tutorOpen ? ' tutor-open' : ''}${courseOpen ? '' : ' course-hidden'}`}>
+      {courseOpen ? <Sidebar currentId={lesson.id} onHide={hideCourse} /> : null}
       <article className="lesson" aria-labelledby="lesson-title">
         <header className="lesson-head">
           <p className="eyebrow num">
@@ -124,16 +137,28 @@ export function LessonView({ lessonId, step }: { lessonId: string; step: number 
           </p>
           <div className="lesson-title-row">
             <h2 id="lesson-title">{lesson.title}</h2>
-            <button
-              id="tutor-launcher"
-              type="button"
-              className="button"
-              aria-expanded={tutorOpen}
-              aria-controls="tutor"
-              onClick={() => setTutorOpen(!tutorOpen)}
-            >
-              Tirar dúvida
-            </button>
+            <div className="lesson-actions">
+              <button
+                id="course-launcher"
+                type="button"
+                className="button"
+                aria-expanded={courseOpen}
+                aria-controls="course"
+                onClick={() => setCourse(!courseOpen)}
+              >
+                Trilha
+              </button>
+              <button
+                id="tutor-launcher"
+                type="button"
+                className="button"
+                aria-expanded={tutorOpen}
+                aria-controls="tutor"
+                onClick={() => setTutorOpen(!tutorOpen)}
+              >
+                Tirar dúvida
+              </button>
+            </div>
           </div>
           <p className="muted">{lesson.summary}</p>
         </header>

@@ -222,13 +222,23 @@
 
 .course-head {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
   font-weight: 600;
   padding: 0 6px;
 }
 
+.course-head .link-button {
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.course-layout.course-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .course-head .muted {
+  margin-left: auto;
   font-weight: 400;
   font-size: 12px;
 }
@@ -1310,6 +1320,12 @@ input[type='range']::-moz-range-thumb {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lesson-actions {
+  display: flex;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
