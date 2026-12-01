@@ -9,18 +9,25 @@
     "preview": "vite preview --configLoader runner",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
-    "check:python": "vitest run --config vitest.python.config.ts"
+    "check:python": "vitest run --config vitest.python.config.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
+    "@neondatabase/serverless": "1.2.2",
+    "better-auth": "1.7.29",
+    "kysely": "0.29.9",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
+    "kysely-pglite-dialect": "1.4.0",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite": "8.3.5",
     "vitest": "5.0.5"

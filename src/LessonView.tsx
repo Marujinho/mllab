@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { COURSE, LESSONS, lessonById, moduleOf } from './lessons/course';
-import { markSeen, resetProgress, useProgress } from './progress';
+import { resetAll } from './account/client';
+import { markSeen, useProgress } from './progress';
 import { readSidebar, storeSidebar } from './sidebar';
 import { StepCode } from './lessons/StepLayout';
 import { Quiz } from './Quiz';
@@ -13,6 +14,7 @@ function Sidebar({ currentId, onHide }: { currentId: string; onHide: () => void 
   const progress = useProgress();
   const total = LESSONS.length;
   const done = LESSONS.filter((l) => progress[l.id]?.done).length;
+  const [resetError, setResetError] = useState(false);
   return (
     <nav id="course" className="course" aria-label="Trilha do curso">
       <div className="course-head">
@@ -74,9 +76,21 @@ function Sidebar({ currentId, onHide }: { currentId: string; onHide: () => void 
           {done} / {total}
         </span>
         {done > 0 ? (
-          <button type="button" className="link-button" onClick={resetProgress}>
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              setResetError(false);
+              void resetAll().then((ok) => setResetError(!ok));
+            }}
+          >
             zerar
           </button>
+        ) : null}
+        {resetError ? (
+          <span className="course-error" role="alert">
+            Não deu para zerar agora.
+          </span>
         ) : null}
       </div>
     </nav>
